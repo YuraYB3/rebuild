@@ -381,8 +381,8 @@ const btn = (page, name) => page.getByRole("button", { name, exact: false }).fir
 
   flow("ukrainian: lesson with quiz, switch, search, offline", async (p, c) => {
     await p.goto("/lesson/entropy");
-    await p.getByRole("heading", { name: "Чому яйця не розбиваються назад" }).waitFor();
-    await see(p, "Візьми нову колоду карт");
+    await p.getByRole("heading", { name: "Чому яйце не збирається назад" }).waitFor();
+    await see(p, "Візьми нову колоду");
     await see(p, "Високу температуру");
     await p.goto("/settings");
     await p.getByText("English", { exact: true }).last().click();
@@ -393,8 +393,8 @@ const btn = (page, name) => page.getByRole("button", { name, exact: false }).fir
     await p.getByText("Українська", { exact: true }).last().click();
     await p.getByRole("heading", { name: "Налаштування" }).waitFor();
     await p.keyboard.press("Control+k");
-    await p.keyboard.type("яйця");
-    await see(p, "Чому яйця не розбиваються назад");
+    await p.keyboard.type("яйце");
+    await see(p, "Чому яйце не збирається назад");
     await p.keyboard.press("Escape");
     await p.waitForFunction(() => navigator.serviceWorker.controller);
     await p.waitForTimeout(4000);
