@@ -1,0 +1,66 @@
+{
+  "name": "rebuild",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "content": "node scripts/build-content.mjs",
+    "icons": "node scripts/build-icons.mjs",
+    "check:env": "node scripts/check-env.mjs",
+    "predev": "npm run content",
+    "dev": "next dev",
+    "prebuild": "npm run check:env && npm run content",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "pretypecheck": "npm run content",
+    "typecheck": "tsc --noEmit",
+    "pretest": "npm run content",
+    "test": "vitest run",
+    "test:e2e": "node tests/e2e/flows.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "@tailwindcss/typography": "^0.5.20",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "cmdk": "^1.1.1",
+    "dexie": "^4.4.7",
+    "dexie-react-hooks": "^4.4.0",
+    "lucide-react": "^1.96.0",
+    "next": "16.5.3",
+    "next-themes": "^0.4.6",
+    "radix-ui": "^1.10.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "^10.1.0",
+    "recharts": "^3.11.3",
+    "remark-gfm": "^4.0.1",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.7.3",
+    "ts-fsrs": "^5.4.2",
+    "tw-animate-css": "^1.5.0"
+  },
+  "devDependencies": {
+    "@shikijs/rehype": "^4.8.3",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "fake-indexeddb": "^6.2.9",
+    "gray-matter": "^4.0.3",
+    "playwright-core": "^1.66.1",
+    "sharp": "^0.35.6",
+    "shiki": "^4.8.3",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "overrides": {
+    "postcss-selector-parser": "^7.1.5"
+  }
+}

@@ -1,0 +1,32 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# generated from /content by scripts/build-content.mjs
+/src/generated/
+/public/search-index.json
+
+# secrets: only the example is committed
+.env*
+!.env.example
+
+# vercel, supabase cli
+.vercel
+/supabase/.temp
+/supabase/.branches
+
+# tests and logs
+/coverage
+/tests/output/
+npm-debug.log*
+
+# editors and systems
+.DS_Store
+.idea/
+.vscode/
+*.pem
