@@ -9,7 +9,7 @@ import { DomainBrick, DomainTag } from "@/components/domain";
 import { Page, SectionTitle } from "@/components/page";
 import { useRow, useRows } from "@/hooks/use-data";
 import { startSession, useActiveSession } from "@/features/session/store";
-import { DIFFICULTY_LABEL, getLesson, lessonHref, LESSONS, type LessonMeta } from "@/lib/content";
+import { DIFFICULTY_LABEL, getLesson, lessonHref, LESSONS } from "@/lib/content";
 import { relativeDay } from "@/lib/dates";
 import { patch } from "@/lib/db/repo";
 import { DOMAIN_META } from "@/lib/domains";
@@ -19,8 +19,11 @@ import { Highlights } from "./highlights";
 import { LessonNotes } from "./lesson-notes";
 import { Inline } from "./inline";
 import { Quiz } from "./quiz";
+import { lang, tr } from "@/lib/i18n";
 
-export function LessonView({ lesson, children }: { lesson: LessonMeta; children: React.ReactNode }) {
+/** Gets an id and not the lesson itself, because the server only knows the English version of it. */
+export function LessonView({ id, children, uk }: { id: string; children: React.ReactNode; uk?: React.ReactNode }) {
+  const lesson = getLesson(id)!;
   const article = useRef<HTMLDivElement>(null);
   const progress = useRow("lessonProgress", lesson.id);
   const session = useActiveSession();
@@ -34,7 +37,7 @@ export function LessonView({ lesson, children }: { lesson: LessonMeta; children:
 
   const complete = async () => {
     await completeLesson(lesson.id);
-    toast.success("Lesson completed", { description: "I'll bring it back for a short check in a few days." });
+    toast.success(tr("Lesson completed"), { description: tr("I'll bring it back for a short check in a few days.") });
   };
 
   return (
@@ -46,48 +49,48 @@ export function LessonView({ lesson, children }: { lesson: LessonMeta; children:
               <Link href={domain.href} className="hover:text-foreground"><DomainTag domain={lesson.domain} className="text-inherit" /></Link>
               <span>{lesson.category}</span>
               <span>{DIFFICULTY_LABEL[lesson.difficulty]}</span>
-              <span className="inline-flex items-center gap-1"><Clock className="size-3.5" />{lesson.minutes} min</span>
+              <span className="inline-flex items-center gap-1"><Clock className="size-3.5" />{tr("{0} min", lesson.minutes)}</span>
             </div>
             <h1 className="text-[28px] font-semibold leading-tight md:text-4xl">{lesson.title}</h1>
             <p className="mt-3 font-reading text-lg leading-relaxed text-muted-foreground"><Inline>{lesson.summary}</Inline></p>
             <div className="mt-5 flex flex-wrap items-center gap-2">
               {session?.lessonId !== lesson.id && (
                 <Button onClick={() => startSession({ title: lesson.title, domain: lesson.domain, lessonId: lesson.id, href: lessonHref(lesson.id), targetMinutes: lesson.minutes })}>
-                  <Play />Start session
+                  <Play />{tr("Start session")}
                 </Button>
               )}
               <Button variant="outline" aria-pressed={!!progress?.bookmarked} onClick={() => void patch("lessonProgress", lesson.id, { bookmarked: !progress?.bookmarked })}>
                 <Bookmark className={cn(progress?.bookmarked && "fill-current")} />
-                {progress?.bookmarked ? "Bookmarked" : "Bookmark"}
+                {progress?.bookmarked ? tr("Bookmarked") : tr("Bookmark")}
               </Button>
               {!done && progress !== undefined && (
-                <Button variant="ghost" onClick={() => void markKnown(lesson.id).then(() => toast("Moved to your refresh queue", { description: "No need to learn it again. You'll get a quick check instead." }))}>
-                  <Sparkles />I already know this
+                <Button variant="ghost" onClick={() => void markKnown(lesson.id).then(() => toast(tr("Moved to your refresh queue"), { description: tr("No need to learn it again. You'll get a quick check instead.") }))}>
+                  <Sparkles />{tr("I already know this")}
                 </Button>
               )}
               {done && (
                 <Badge className="h-7 gap-1.5 px-2">
                   <Check className="size-3.5" />
-                  {progress.track === "refresh" ? "Known" : "Completed"}
-                  {progress.dueAt && ` · next check ${relativeDay(progress.dueAt)}`}
+                  {progress.track === "refresh" ? tr("Known") : tr("Completed")}
+                  {progress.dueAt && tr(" · next check {0}", relativeDay(progress.dueAt))}
                 </Badge>
               )}
             </div>
           </header>
 
-          <div ref={article} className="reading [&>:first-child]:mt-0">{children}</div>
+          <div ref={article} className="reading [&>:first-child]:mt-0">{lang() === "uk" && uk ? uk : children}</div>
 
           <Quiz key={lesson.id} lesson={lesson} best={progress?.quizScore ?? null} />
 
           <section className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t pt-6">
             {done ? (
-              <Button variant="ghost" size="sm" onClick={() => void reopenLesson(lesson.id)}><RotateCcw />Mark as not completed</Button>
+              <Button variant="ghost" size="sm" onClick={() => void reopenLesson(lesson.id)}><RotateCcw />{tr("Mark as not completed")}</Button>
             ) : (
-              <Button size="lg" onClick={() => void complete()} disabled={progress === undefined}><Check />Complete lesson</Button>
+              <Button size="lg" onClick={() => void complete()} disabled={progress === undefined}><Check />{tr("Complete lesson")}</Button>
             )}
             {next && (
               <Link href={lessonHref(next.id)} className="group text-right text-sm">
-                <span className="block text-xs text-muted-foreground">Next in {domain.short}</span>
+                <span className="block text-xs text-muted-foreground">{tr("Next in {0}", domain.short)}</span>
                 <span className="font-medium group-hover:underline">{next.title}</span>
               </Link>
             )}
@@ -99,7 +102,7 @@ export function LessonView({ lesson, children }: { lesson: LessonMeta; children:
           <Highlights lesson={lesson} article={article} />
           {lesson.related.length > 0 && (
             <section>
-              <SectionTitle className="mb-1">Related</SectionTitle>
+              <SectionTitle className="mb-1">{tr("Related")}</SectionTitle>
               <ul>
                 {lesson.related.map((id) => {
                   const l = getLesson(id);
@@ -116,7 +119,7 @@ export function LessonView({ lesson, children }: { lesson: LessonMeta; children:
           )}
           {media.length > 0 && (
             <section>
-              <SectionTitle className="mb-1">In your library</SectionTitle>
+              <SectionTitle className="mb-1">{tr("In your library")}</SectionTitle>
               <ul>
                 {media.map((m) => (
                   <li key={m.id}>
@@ -128,7 +131,7 @@ export function LessonView({ lesson, children }: { lesson: LessonMeta; children:
               </ul>
             </section>
           )}
-          <Link href="/library?tab=notes" className="inline-flex items-center gap-2 text-[13px] text-muted-foreground hover:text-foreground"><NotebookPen className="size-4" />All notes</Link>
+          <Link href="/library?tab=notes" className="inline-flex items-center gap-2 text-[13px] text-muted-foreground hover:text-foreground"><NotebookPen className="size-4" />{tr("All notes")}</Link>
         </aside>
       </div>
     </Page>

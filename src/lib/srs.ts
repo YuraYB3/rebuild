@@ -1,5 +1,6 @@
 import { createEmptyCard, fsrs, generatorParameters, type Card, type Grade } from "ts-fsrs";
 import type { SrsState } from "@/lib/db/types";
+import { tr } from "@/lib/i18n";
 
 /**
  * Spaced repetition with the open FSRS algorithm. Short learning steps are off: a card moves in
@@ -8,10 +9,10 @@ import type { SrsState } from "@/lib/db/types";
 const scheduler = fsrs(generatorParameters({ request_retention: 0.9, maximum_interval: 365, enable_fuzz: false, enable_short_term: false }));
 
 export const RATINGS = [
-  { value: 1, label: "Forgot", key: "1" },
-  { value: 2, label: "Hard", key: "2" },
-  { value: 3, label: "Good", key: "3" },
-  { value: 4, label: "Easy", key: "4" },
+  { value: 1, get label() { return tr("Forgot"); }, key: "1" },
+  { value: 2, get label() { return tr("Hard"); }, key: "2" },
+  { value: 3, get label() { return tr("Good"); }, key: "3" },
+  { value: 4, get label() { return tr("Easy"); }, key: "4" },
 ] as const;
 export type RatingValue = (typeof RATINGS)[number]["value"];
 
@@ -34,9 +35,9 @@ export function preview(state: SrsState | null, now = new Date()): Record<Rating
 }
 
 export function intervalLabel(days: number) {
-  if (days < 30) return `${days} d`;
-  if (days < 365) return `${Math.round(days / 30)} mo`;
-  return "1 y";
+  if (days < 30) return tr("{0} d", days);
+  if (days < 365) return tr("{0} mo", Math.round(days / 30));
+  return tr("1 y");
 }
 
 /** Due any time today counts as due, so a session can clear the whole day. */

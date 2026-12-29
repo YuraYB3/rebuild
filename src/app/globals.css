@@ -182,3 +182,13 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Set before the first paint while a translated page is being prepared. Shows itself after 4 s if the scripts fail. */
+html[data-lang="pending"] body {
+  animation: lang-pending 4s step-end;
+}
+@keyframes lang-pending {
+  from {
+    visibility: hidden;
+  }
+}

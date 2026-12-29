@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Dialog as D } from "radix-ui";
-import { BookOpen, FileText, Highlighter, LibraryBig, NotebookPen, Shuffle, SpellCheck2 } from "lucide-react";
+import { BookOpen, FileText, Gamepad2, Highlighter, LibraryBig, MessagesSquare, NotebookPen, Shuffle, SpellCheck2 } from "lucide-react";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { overlayClass } from "@/components/ui/dialog";
 import { DomainBrick } from "@/components/domain";
@@ -11,16 +11,17 @@ import { getLesson, lessonHref } from "@/lib/content";
 import { create } from "@/lib/db/repo";
 import { loadSearchIndex, search, type SearchHit, type SearchIndex } from "@/lib/search";
 import { NAV_FLAT } from "./nav";
+import { tr } from "@/lib/i18n";
 
 const EVENT = "rebuild:search";
 export const openCommandMenu = () => window.dispatchEvent(new Event(EVENT));
 
 const GROUPS: { type: SearchHit["type"]; label: string; icon: typeof BookOpen }[] = [
-  { type: "lesson", label: "Lessons", icon: BookOpen },
-  { type: "note", label: "Notes", icon: FileText },
-  { type: "vocab", label: "Vocabulary", icon: SpellCheck2 },
-  { type: "media", label: "Books & media", icon: LibraryBig },
-  { type: "highlight", label: "Highlights", icon: Highlighter },
+  { type: "lesson", get label() { return tr("Lessons"); }, icon: BookOpen },
+  { type: "note", get label() { return tr("Notes"); }, icon: FileText },
+  { type: "vocab", get label() { return tr("Vocabulary"); }, icon: SpellCheck2 },
+  { type: "media", get label() { return tr("Books & media"); }, icon: LibraryBig },
+  { type: "highlight", get label() { return tr("Highlights"); }, icon: Highlighter },
 ];
 
 export function CommandMenu() {
@@ -45,7 +46,7 @@ export function CommandMenu() {
       <D.Portal>
         <D.Overlay className={overlayClass} />
         <D.Content aria-describedby={undefined} className="fixed left-1/2 top-[12vh] z-50 w-[calc(100%-1.5rem)] max-w-xl -translate-x-1/2 overflow-hidden rounded-xl border bg-popover shadow-2xl shadow-black/40 duration-150 data-[state=open]:animate-in data-[state=open]:fade-in-0">
-          <D.Title className="sr-only">Search everything</D.Title>
+          <D.Title className="sr-only">{tr("Search everything")}</D.Title>
           <Palette close={() => setOpen(false)} />
         </D.Content>
       </D.Portal>
@@ -80,7 +81,7 @@ function Palette({ close }: { close: () => void }) {
 
   return (
     <Command shouldFilter={false} loop>
-      <CommandInput autoFocus value={query} onValueChange={setQuery} placeholder="Search lessons, notes, words, books…" />
+      <CommandInput autoFocus value={query} onValueChange={setQuery} placeholder={tr("Search lessons, notes, words, books…")} />
       <CommandList>
         {query.trim() ? (
           <>
@@ -100,30 +101,32 @@ function Palette({ close }: { close: () => void }) {
                 </CommandGroup>
               ) : null;
             })}
-            <CommandGroup heading="Create">
-              <CommandItem value="new-note" onSelect={() => void newNote()}><NotebookPen />New note “{query.trim()}”</CommandItem>
+            <CommandGroup heading={tr("Create")}>
+              <CommandItem value="new-note" onSelect={() => void newNote()}><NotebookPen />{tr("New note “{0}”", query.trim())}</CommandItem>
             </CommandGroup>
           </>
         ) : (
           <>
             {recent.length > 0 && (
-              <CommandGroup heading="Recently opened">
+              <CommandGroup heading={tr("Recently opened")}>
                 {recent.map((p) => {
                   const l = getLesson(p.id);
                   return l && <CommandItem key={p.id} value={`recent:${p.id}`} onSelect={() => go(lessonHref(p.id))}><DomainBrick domain={l.domain} />{l.title}</CommandItem>;
                 })}
               </CommandGroup>
             )}
-            <CommandGroup heading="Do">
-              <CommandItem value="new-note" onSelect={() => void newNote()}><NotebookPen />New note</CommandItem>
-              <CommandItem value="random" onSelect={() => go("/discover?random=1")}><Shuffle />Random discovery</CommandItem>
+            <CommandGroup heading={tr("Do")}>
+              <CommandItem value="new-note" onSelect={() => void newNote()}><NotebookPen />{tr("New note")}</CommandItem>
+              <CommandItem value="random" onSelect={() => go("/discover?random=1")}><Shuffle />{tr("Random discovery")}</CommandItem>
+              <CommandItem value="interview" onSelect={() => go("/flutter?tab=interview")}><MessagesSquare />{tr("Random interview question")}</CommandItem>
+              <CommandItem value="games" onSelect={() => go("/english?tab=games")}><Gamepad2 />{tr("English games and tests")}</CommandItem>
             </CommandGroup>
-            <CommandGroup heading="Go to">
+            <CommandGroup heading={tr("Go to")}>
               {NAV_FLAT.map((n) => <CommandItem key={n.href} value={`go:${n.href}`} onSelect={() => go(n.href)}><n.icon />{n.label}</CommandItem>)}
             </CommandGroup>
           </>
         )}
-        <CommandEmpty className="px-3 py-6 text-center text-sm text-muted-foreground">Nothing found.</CommandEmpty>
+        <CommandEmpty className="px-3 py-6 text-center text-sm text-muted-foreground">{tr("Nothing found.")}</CommandEmpty>
       </CommandList>
     </Command>
   );

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Literata, Onest } from "next/font/google";
 import "./globals.css";
+import { LANG_SCRIPT } from "@/lib/i18n/script";
 import { Providers } from "@/features/shell/providers";
 
 const onest = Onest({ variable: "--font-onest", subsets: ["latin", "cyrillic"] });
@@ -29,6 +30,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning className={`${onest.variable} ${literata.variable} ${jetbrains.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: LANG_SCRIPT }} />
+      </head>
       <body>
         <Providers>{children}</Providers>
       </body>

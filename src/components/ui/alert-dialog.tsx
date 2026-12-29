@@ -4,6 +4,7 @@ import { AlertDialog as A } from "radix-ui";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "./button";
 import { overlayClass } from "./dialog";
+import { tr } from "@/lib/i18n";
 
 /** Confirmation for steps that remove something. */
 export function ConfirmDialog({
@@ -30,7 +31,7 @@ export function ConfirmDialog({
             <A.Description className="text-sm text-muted-foreground">{description}</A.Description>
           </div>
           <div className="flex justify-end gap-2">
-            <A.Cancel className={cn(buttonVariants({ variant: "ghost" }))}>Cancel</A.Cancel>
+            <A.Cancel className={cn(buttonVariants({ variant: "ghost" }))}>{tr("Cancel")}</A.Cancel>
             <A.Action className={cn(buttonVariants({ variant: "destructive" }))} onClick={() => void onConfirm()}>
               {action}
             </A.Action>

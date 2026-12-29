@@ -2,11 +2,12 @@ import type { LessonMeta } from "@/lib/content/types";
 import { DOMAINS, type Domain } from "@/lib/domains";
 import type { ActivityKind, EnergyMode, LessonProgress, PlanItem } from "@/lib/db/types";
 import { isDue } from "@/lib/srs";
+import { tr } from "@/lib/i18n";
 
 export const MODES: Record<EnergyMode, { label: string; range: [number, number]; step: number; description: string }> = {
-  low: { label: "Low energy", range: [5, 15], step: 5, description: "Short reading, a few words, one good fact. 5 to 15 minutes each." },
-  normal: { label: "Normal", range: [15, 40], step: 5, description: "Regular lessons, exercises and reviews. 15 to 40 minutes each." },
-  high: { label: "High focus", range: [30, 90], step: 15, description: "Deep work on one or two hard things. 30 to 90 minutes each." },
+  low: { get label() { return tr("Low energy"); }, range: [5, 15], step: 5, get description() { return tr("Short reading, a few words, one good fact. 5 to 15 minutes each."); } },
+  normal: { get label() { return tr("Normal"); }, range: [15, 40], step: 5, get description() { return tr("Regular lessons, exercises and reviews. 15 to 40 minutes each."); } },
+  high: { get label() { return tr("High focus"); }, range: [30, 90], step: 15, get description() { return tr("Deep work on one or two hard things. 30 to 90 minutes each."); } },
 };
 
 export interface PlannerInput {

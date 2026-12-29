@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { tr } from "@/lib/i18n";
 
 /** Two courses of brick, one brick still to be laid. */
 export function LogoMark({ className }: { className?: string }) {
@@ -13,5 +14,5 @@ export function LogoMark({ className }: { className?: string }) {
 }
 
 export function Wordmark({ className }: { className?: string }) {
-  return <span className={cn("text-[15px] font-semibold tracking-tight", className)}>RE:BUILD</span>;
+  return <span className={cn("text-[15px] font-semibold tracking-tight", className)}>{tr("RE:BUILD")}</span>;
 }

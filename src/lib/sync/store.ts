@@ -7,6 +7,7 @@ import { ensureSeed } from "@/lib/db/seed";
 import { supabaseConfig } from "@/lib/env";
 import { supabase } from "@/lib/supabase";
 import { pull, push, SyncError } from "./engine";
+import { tr } from "@/lib/i18n";
 
 export type SyncPhase =
   | "loading"
@@ -42,10 +43,10 @@ export function useSync(): SyncState {
 }
 
 const ERROR_TEXT: Record<SyncError["kind"], string> = {
-  network: "Can't reach the cloud. Changes are safe on this device and will be sent later.",
-  auth: "Your sign-in has expired. Sign in again to continue syncing.",
-  schema: "The Supabase project has no RE:BUILD tables yet. Run the SQL migration described in the README.",
-  other: "The cloud refused a change. It is still saved on this device.",
+  get network() { return tr("Can't reach the cloud. Changes are safe on this device and will be sent later."); },
+  get auth() { return tr("Your sign-in has expired. Sign in again to continue syncing."); },
+  get schema() { return tr("The Supabase project has no RE:BUILD tables yet. Run the SQL migration described in the README."); },
+  get other() { return tr("The cloud refused a change. It is still saved on this device."); },
 };
 
 let timer: ReturnType<typeof setTimeout> | undefined;

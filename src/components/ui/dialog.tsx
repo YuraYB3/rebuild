@@ -3,6 +3,7 @@ import * as React from "react";
 import { Dialog as D } from "radix-ui";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { tr } from "@/lib/i18n";
 
 const Dialog = D.Root;
 const DialogTrigger = D.Trigger;
@@ -26,7 +27,7 @@ function DialogContent({ className, children, ...props }: React.ComponentProps<t
         {children}
         <D.Close className="absolute right-4 top-4 rounded-sm p-1 text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
           <X className="size-4" />
-          <span className="sr-only">Close</span>
+          <span className="sr-only">{tr("Close")}</span>
         </D.Close>
       </D.Content>
     </D.Portal>

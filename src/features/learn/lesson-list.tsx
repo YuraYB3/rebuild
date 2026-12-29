@@ -8,6 +8,7 @@ import { SelectField } from "@/components/ui/select";
 import { useProgressMap } from "@/hooks/use-data";
 import { DIFFICULTY_LABEL, type Difficulty, type LessonMeta } from "@/lib/content";
 import { LessonRow } from "./lesson-row";
+import { tr } from "@/lib/i18n";
 
 type Sort = "order" | "short" | "easy" | "recent" | "title";
 const LEVEL: Record<Difficulty, number> = { intro: 0, intermediate: 1, advanced: 2 };
@@ -54,15 +55,15 @@ export function LessonList({ lessons, showDomain, hideCategories }: { lessons: L
       <div className="mb-6 flex flex-wrap gap-2">
         <div className="relative min-w-52 flex-1">
           <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
-          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filter lessons" aria-label="Filter lessons" className="pl-9" />
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("Filter lessons")} aria-label={tr("Filter lessons")} className="pl-9" />
         </div>
-        {categories.length > 1 && <SelectField label="Category" className="max-w-52" value={category} onChange={setCategory} options={[{ value: "all", label: "All categories" }, ...categories.map((c) => ({ value: c, label: c }))]} />}
-        <SelectField label="Difficulty" value={difficulty} onChange={setDifficulty} options={[{ value: "all", label: "Any level" }, ...(Object.keys(DIFFICULTY_LABEL) as Difficulty[]).map((d) => ({ value: d, label: DIFFICULTY_LABEL[d] }))]} />
-        <SelectField label="Status" value={status} onChange={setStatus} options={[{ value: "all", label: "Any status" }, { value: "untouched", label: "Not started" }, { value: "in_progress", label: "Started" }, { value: "completed", label: "Completed" }, { value: "bookmarked", label: "Bookmarked" }]} />
-        <SelectField label="Sort by" value={sort} onChange={setSort} options={[{ value: "order", label: "Suggested order" }, { value: "short", label: "Shortest first" }, { value: "easy", label: "Easiest first" }, { value: "recent", label: "Recently opened" }, { value: "title", label: "Title" }]} />
+        {categories.length > 1 && <SelectField label={tr("Category")} className="max-w-52" value={category} onChange={setCategory} options={[{ value: "all", label: tr("All categories") }, ...categories.map((c) => ({ value: c, label: c }))]} />}
+        <SelectField label={tr("Difficulty")} value={difficulty} onChange={setDifficulty} options={[{ value: "all", label: tr("Any level") }, ...(Object.keys(DIFFICULTY_LABEL) as Difficulty[]).map((d) => ({ value: d, label: DIFFICULTY_LABEL[d] }))]} />
+        <SelectField label={tr("Status")} value={status} onChange={setStatus} options={[{ value: "all", label: tr("Any status") }, { value: "untouched", label: tr("Not started") }, { value: "in_progress", label: tr("Started") }, { value: "completed", label: tr("Completed") }, { value: "bookmarked", label: tr("Bookmarked") }]} />
+        <SelectField label={tr("Sort by")} value={sort} onChange={setSort} options={[{ value: "order", label: tr("Suggested order") }, { value: "short", label: tr("Shortest first") }, { value: "easy", label: tr("Easiest first") }, { value: "recent", label: tr("Recently opened") }, { value: "title", label: tr("Title") }]} />
       </div>
       {shown.length === 0 ? (
-        <Empty title="No lessons match" action={<Button variant="outline" onClick={reset}>Clear filters</Button>}>Try a wider level or status.</Empty>
+        <Empty title={tr("No lessons match")} action={<Button variant="outline" onClick={reset}>{tr("Clear filters")}</Button>}>{tr("Try a wider level or status.")}</Empty>
       ) : (
         <div className="space-y-8">
           {groups.map(([name, list]) => (

@@ -16,6 +16,8 @@ import { seeded } from "@/lib/planner";
 import { toDay } from "@/lib/dates";
 import { intervalLabel, isDue, preview, RATINGS, type RatingValue } from "@/lib/srs";
 import { speak } from "@/lib/speech";
+import { plural } from "@/lib/utils";
+import { tr } from "@/lib/i18n";
 
 type Deck = "all" | "vocab" | "lessons";
 interface Queued { kind: "vocab" | "lesson"; id: string }
@@ -26,8 +28,8 @@ export function ReviewPage() {
   const deck: Deck = param === "vocab" || param === "lessons" ? param : "all";
   return (
     <Page className="max-w-3xl">
-      <PageHeader title="Review" description="Recall it first, then look. The harder it feels, the more it helps.">
-        <Segmented<Deck> label="What to review" value={deck} onChange={(d) => setParam(d === "all" ? null : d)} options={[{ value: "all", label: "Everything" }, { value: "vocab", label: "Words" }, { value: "lessons", label: "Concepts" }]} />
+      <PageHeader title={tr("Review")} description={tr("Recall it first, then look. The harder it feels, the more it helps.")}>
+        <Segmented<Deck> label={tr("What to review")} value={deck} onChange={(d) => setParam(d === "all" ? null : d)} options={[{ value: "all", label: tr("Everything") }, { value: "vocab", label: tr("Words") }, { value: "lessons", label: tr("Concepts") }]} />
       </PageHeader>
       <ReviewSession key={deck} deck={deck} />
     </Page>
@@ -91,15 +93,15 @@ function ReviewSession({ deck }: { deck: Deck }) {
   if (!current)
     return (
       <Empty
-        title={at ? `Done. You reviewed ${at} ${at === 1 ? "card" : "cards"}.` : "Nothing is due right now"}
+        title={at ? tr("Done. You reviewed {0}.", plural(at, "card")) : tr("Nothing is due right now")}
         action={
           <div className="flex flex-wrap justify-center gap-2">
-            {deck !== "lessons" && vocab.some((v) => !v.firstReviewedAt) && <Button onClick={() => { setQueue(build(true)); setAt(0); }}>Learn {NEW_WORDS} new words</Button>}
-            <Button asChild variant="outline"><Link href="/">Back to dashboard</Link></Button>
+            {deck !== "lessons" && vocab.some((v) => !v.firstReviewedAt) && <Button onClick={() => { setQueue(build(true)); setAt(0); }}>{tr("Learn {0} new words", NEW_WORDS)}</Button>}
+            <Button asChild variant="outline"><Link href="/">{tr("Back to dashboard")}</Link></Button>
           </div>
         }
       >
-        {at ? "Each card comes back shortly before you would forget it." : "Concepts appear here after you complete a lesson."}
+        {at ? tr("Each card comes back shortly before you would forget it.") : tr("Concepts appear here after you complete a lesson.")}
       </Empty>
     );
 
@@ -109,17 +111,17 @@ function ReviewSession({ deck }: { deck: Deck }) {
   return (
     <div>
       <div className="mb-3 flex items-center justify-between text-[13px] text-muted-foreground">
-        <span className="tabular-nums">{at + 1} of {queue.length}</span>
-        {!session && <button className="hover:text-foreground" onClick={() => startSession({ title: "Review", domain: lesson?.domain ?? "english", href: `/review${deck === "all" ? "" : `?deck=${deck}`}`, targetMinutes: 10 })}>Start timer</button>}
+        <span className="tabular-nums">{tr("{0} of {1}", at + 1, queue.length)}</span>
+        {!session && <button className="hover:text-foreground" onClick={() => startSession({ title: "Review", domain: lesson?.domain ?? "english", href: `/review${deck === "all" ? "" : `?deck=${deck}`}`, targetMinutes: 10 })}>{tr("Start timer")}</button>}
       </div>
       <div className="flex min-h-72 flex-col rounded-lg border bg-card p-6 sm:p-8" aria-live="polite">
         {word && (
           <>
-            <div className="flex items-center justify-between text-[13px] text-muted-foreground"><span>{word.topic || "Your words"}</span>{!word.firstReviewedAt && <span>New word</span>}</div>
+            <div className="flex items-center justify-between text-[13px] text-muted-foreground"><span>{word.topic || tr("Your words")}</span>{!word.firstReviewedAt && <span>{tr("New word")}</span>}</div>
             <div className="my-auto py-6">
               <div className="flex items-center gap-2">
                 <p className="text-3xl font-semibold">{word.term}</p>
-                <Button variant="ghost" size="icon-sm" aria-label={`Hear “${word.term}”`} onClick={() => speak(word.term)}><Volume2 /></Button>
+                <Button variant="ghost" size="icon-sm" aria-label={tr("Hear “{0}”", word.term)} onClick={() => speak(word.term)}><Volume2 /></Button>
               </div>
               {open ? (
                 <div className="mt-4 space-y-2">
@@ -128,7 +130,7 @@ function ReviewSession({ deck }: { deck: Deck }) {
                   {word.example && <p className="border-l-2 border-input pl-4 font-reading text-[17px] text-muted-foreground">{word.example}</p>}
                   {word.note && <p className="text-sm">{word.note}</p>}
                 </div>
-              ) : <p className="mt-3 text-muted-foreground">What does it mean? Try to use it in a sentence.</p>}
+              ) : <p className="mt-3 text-muted-foreground">{tr("What does it mean? Try to use it in a sentence.")}</p>}
             </div>
           </>
         )}
@@ -142,11 +144,11 @@ function ReviewSession({ deck }: { deck: Deck }) {
                   <p className="text-lg"><Inline>{question.options[question.answer]}</Inline></p>
                   <p className="border-l-2 border-input pl-4 text-muted-foreground"><Inline>{question.why}</Inline></p>
                 </div>
-              ) : <p className="mt-3 text-muted-foreground">Answer in your own words before you look.</p>}
+              ) : <p className="mt-3 text-muted-foreground">{tr("Answer in your own words before you look.")}</p>}
             </div>
           </>
         )}
-        {!word && !lesson && <p className="my-auto text-muted-foreground">This card was removed. <button className="underline" onClick={() => setAt(at + 1)}>Continue</button></p>}
+        {!word && !lesson && <p className="my-auto text-muted-foreground">{tr("This card was removed.")}{" "}<button className="underline" onClick={() => setAt(at + 1)}>{tr("Continue")}</button></p>}
       </div>
       {(word || lesson) && (open ? (
         <div className="mt-4 grid grid-cols-4 gap-2">
@@ -157,9 +159,9 @@ function ReviewSession({ deck }: { deck: Deck }) {
           ))}
         </div>
       ) : (
-        <Button className="mt-4 h-14 w-full" onClick={() => setOpen(true)}>Show answer</Button>
+        <Button className="mt-4 h-14 w-full" onClick={() => setOpen(true)}>{tr("Show answer")}</Button>
       ))}
-      <p className="mt-3 hidden text-center text-xs text-muted-foreground md:block">Space shows the answer. Keys 1 to 4 rate it.</p>
+      <p className="mt-3 hidden text-center text-xs text-muted-foreground md:block">{tr("Space shows the answer. Keys 1 to 4 rate it.")}</p>
     </div>
   );
 }

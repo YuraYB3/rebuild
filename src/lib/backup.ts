@@ -2,6 +2,7 @@ import { db, TABLE_NAMES } from "@/lib/db";
 import { notifyLocalWrite } from "@/lib/db/repo";
 import type { SyncedRow, TableName } from "@/lib/db/types";
 import { toDay } from "@/lib/dates";
+import { tr } from "@/lib/i18n";
 
 export interface Backup {
   app: "rebuild";
@@ -26,14 +27,14 @@ export function parseBackup(text: string): Backup {
   try {
     data = JSON.parse(text);
   } catch {
-    throw new Error("This file isn't valid JSON, so nothing was changed.");
+    throw new Error(tr("This file isn't valid JSON, so nothing was changed."));
   }
-  if (data?.app !== "rebuild" || typeof data.tables !== "object" || !data.tables) throw new Error("This isn't a RE:BUILD backup, so nothing was changed.");
-  if (data.version !== 1) throw new Error("This backup comes from a newer version of RE:BUILD. Update the app first.");
+  if (data?.app !== "rebuild" || typeof data.tables !== "object" || !data.tables) throw new Error(tr("This isn't a RE:BUILD backup, so nothing was changed."));
+  if (data.version !== 1) throw new Error(tr("This backup comes from a newer version of RE:BUILD. Update the app first."));
   for (const n of TABLE_NAMES) {
     const rows = data.tables[n] ?? [];
     if (!Array.isArray(rows) || rows.some((r) => !r || typeof r.id !== "string" || !isIso(r.createdAt) || !isIso(r.updatedAt)))
-      throw new Error(`The "${n}" part of this backup is damaged, so nothing was changed.`);
+      throw new Error(tr("The “{0}” part of this backup is damaged, so nothing was changed.", n));
   }
   return data;
 }

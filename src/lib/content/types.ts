@@ -1,7 +1,8 @@
 import type { Domain } from "@/lib/domains";
+import { tr } from "@/lib/i18n";
 
 export type Difficulty = "intro" | "intermediate" | "advanced";
-export const DIFFICULTY_LABEL: Record<Difficulty, string> = { intro: "Introductory", intermediate: "Intermediate", advanced: "Advanced" };
+export const DIFFICULTY_LABEL: Record<Difficulty, string> = { get intro() { return tr("Introductory"); }, get intermediate() { return tr("Intermediate"); }, get advanced() { return tr("Advanced"); } };
 
 export interface QuizQuestion {
   q: string;

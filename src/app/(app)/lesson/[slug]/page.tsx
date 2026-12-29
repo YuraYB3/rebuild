@@ -17,17 +17,18 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function LessonPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const lesson = getLesson(slug);
-  const body = await lessonBody(slug);
-  if (!lesson || !body) notFound();
+  const [body, uk] = await Promise.all([lessonBody(slug), lessonBody(slug, "uk")]);
+  if (!body) notFound();
+  return <LessonView id={slug} uk={uk && <Body>{uk}</Body>}><Body>{body}</Body></LessonView>;
+}
+
+function Body({ children }: { children: string }) {
   return (
-    <LessonView lesson={lesson}>
-      <MarkdownAsync
-        remarkPlugins={[remarkGfm]}
-        rehypePlugins={[[rehypeShiki, { themes: { light: "github-light", dark: "github-dark-dimmed" }, defaultColor: false, langs: ["dart", "kotlin", "bash"] }]]}
-      >
-        {body}
-      </MarkdownAsync>
-    </LessonView>
+    <MarkdownAsync
+      remarkPlugins={[remarkGfm]}
+      rehypePlugins={[[rehypeShiki, { themes: { light: "github-light", dark: "github-dark-dimmed" }, defaultColor: false, langs: ["dart", "kotlin", "bash"] }]]}
+    >
+      {children}
+    </MarkdownAsync>
   );
 }

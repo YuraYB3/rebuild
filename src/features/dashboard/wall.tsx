@@ -4,6 +4,7 @@ import { DOMAIN_META, DOMAINS } from "@/lib/domains";
 import type { Session } from "@/lib/db/types";
 import { formatDay } from "@/lib/dates";
 import { DomainTag } from "@/components/domain";
+import { tr } from "@/lib/i18n";
 
 const PER_ROW = 8;
 const MAX_ROWS = 9;
@@ -34,7 +35,7 @@ export function Wall({ sessions }: { sessions: Session[] }) {
 
   return (
     <figure>
-      <svg viewBox={`0 0 ${width} ${height}`} className="w-full" role="img" aria-label={`A wall of ${bricks.length} bricks. Each brick is ${MINUTES} minutes of learning.`}>
+      <svg viewBox={`0 0 ${width} ${height}`} className="w-full" role="img" aria-label={tr("A wall of {0} bricks. Each brick is {1} minutes of learning.", bricks.length, MINUTES)}>
         {Array.from({ length: PER_ROW * ROWS }, (_, i) => {
           const s = visible[i];
           const { x, y } = place(i);

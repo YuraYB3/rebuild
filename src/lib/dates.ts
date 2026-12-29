@@ -1,3 +1,5 @@
+import { lang, tr } from "@/lib/i18n";
+
 /** A calendar day in the user's own time zone, as YYYY-MM-DD. */
 export type Day = string;
 
@@ -28,13 +30,13 @@ export function startOfWeek(day: Day): Day {
 }
 
 export function formatDay(day: Day, options: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" }) {
-  return new Intl.DateTimeFormat("en-GB", options).format(fromDay(day));
+  return new Intl.DateTimeFormat(lang() === "uk" ? "uk-UA" : "en-GB", options).format(fromDay(day));
 }
 
 export function relativeDay(iso: string, today: Day = toDay()): string {
   const n = diffDays(toDay(new Date(iso)), today);
-  if (n === 0) return "today";
-  if (n === 1) return "tomorrow";
-  if (n === -1) return "yesterday";
-  return n > 0 ? `in ${n} days` : `${-n} days ago`;
+  if (n === 0) return tr("today");
+  if (n === 1) return tr("tomorrow");
+  if (n === -1) return tr("yesterday");
+  return n > 0 ? tr("in {0} days", n) : tr("{0} days ago", -n);
 }

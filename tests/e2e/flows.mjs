@@ -288,6 +288,128 @@ const btn = (page, name) => page.getByRole("button", { name, exact: false }).fir
   }, { viewport: { width: 360, height: 760 }, hasTouch: true, isMobile: true });
 }
 
+{
+  const main = (p) => p.locator("#main, main").first();
+  const choice = (p) => main(p).locator("button[aria-disabled]");
+  /** Answers every question with the first option until the result is there. */
+  const answerAll = async (p, n) => {
+    for (let i = 0; i < n; i++) {
+      await choice(p).first().click();
+      await main(p).getByRole("button", { name: i + 1 === n ? "See the result" : /^Next/ }).click();
+    }
+    await see(p, new RegExp(`\\d of ${n} right`));
+  };
+
+  flow("tests: Flutter and grammar", async (p) => {
+    await p.goto("/flutter?tab=test");
+    await btn(p, "Start the test").click();
+    await answerAll(p, 10);
+    await btn(p, "New test").click();
+    await see(p, "1 of 10");
+    await p.goto("/english?tab=games&game=grammar");
+    await btn(p, "Start the test").click();
+    await answerAll(p, 10);
+  });
+
+  flow("interview: question, answer, next, remembered", async (p) => {
+    await p.goto("/flutter?tab=interview");
+    const question = main(p).locator("h2").first();
+    const first = await question.innerText();
+    ok(!(await main(p).getByRole("button", { name: "I'd answer well" }).count()), "the answer is open too early");
+    await btn(p, "Show answer").click();
+    await see(p, "They may ask next");
+    await btn(p, "I'd answer well").click();
+    await btn(p, "Show answer").waitFor();
+    ok((await question.innerText()) !== first, "the same question again");
+    await see(p, /^1 of \d+ answered well/);
+    await p.reload();
+    await see(p, /^1 of \d+ answered well/);
+  });
+
+  flow("games: pairs, missing word, word order, listening", async (p) => {
+    await p.goto("/english?tab=games");
+    await btn(p, "Pairs").click();
+    const free = (side) => main(p).locator("div.grid.gap-2").nth(side).locator("button:not([disabled])");
+    await free(0).first().waitFor();
+    for (let left = await free(0).count(); left > 0; left--) {
+      for (let j = 0; (await free(0).count()) === left; j++) {
+        ok(j < left, "no translation fits");
+        if ((await free(0).first().getAttribute("aria-pressed")) !== "true") await free(0).first().click();
+        await free(1).nth(j).click();
+        await p.waitForTimeout(700);
+        if (await main(p).getByText("All pairs in").count()) break;
+      }
+      if (await main(p).getByText("All pairs in").count()) break;
+    }
+    await see(p, "All pairs in");
+
+    await p.goto("/english?tab=games&game=gaps");
+    await choice(p).first().waitFor();
+    await answerAll(p, Number((await main(p).getByText(/^1 of \d+$/).innerText()).split(" ")[2]));
+
+    await p.goto("/english?tab=games&game=order");
+    const n = Number((await main(p).getByText(/^1 of \d+$/).innerText()).split(" ")[2]);
+    const words = p.getByRole("group", { name: "Words" }).locator("button");
+    for (let i = 0; i < n; i++) {
+      await words.first().waitFor();
+      while (await words.count()) await words.first().click();
+      await main(p).getByRole("button", { name: "Check" }).click();
+      await main(p).getByRole("button", { name: i + 1 === n ? "See the result" : "Next sentence" }).click();
+    }
+    await see(p, /\d of \d+ right/);
+
+    await p.goto("/english?tab=games&game=listen");
+    await p.getByLabel("What you heard").fill("something else");
+    await p.getByLabel("What you heard").press("Enter");
+    await see(p, "Underlined words");
+  });
+
+  const PAGES = ["/", "/learn", "/flutter", "/flutter?tab=test", "/flutter?tab=interview", "/english", "/english?tab=speaking", "/english?tab=writing", "/english?tab=games", "/english?tab=games&game=order", "/psychology", "/discover", "/review", "/planner", "/library", "/library?tab=notes", "/analytics", "/analytics?tab=achievements", "/settings", "/auth", "/lesson/entropy", "/lesson/dart-isolates"];
+  const ukrainian = async (p) => {
+    for (const u of PAGES) {
+      await p.goto(u);
+      await p.waitForFunction(() => !document.documentElement.dataset.lang?.includes("pending") && document.documentElement.lang === "uk");
+      await p.locator("h1").first().waitFor();
+      await p.waitForTimeout(250);
+      const r = await p.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, title: document.title, h1: document.querySelector("h1").innerText }));
+      ok(r.over <= 0, `${u} is ${r.over}px too wide`);
+      if (u !== "/lesson/dart-isolates") ok(/[а-яіїє]/i.test(r.h1) && /[а-яіїє]/i.test(r.title.replace(/^(RE:BUILD|Flutter · RE:BUILD)$/, "а")), `${u} isn't translated: ${r.h1} / ${r.title}`);
+    }
+  };
+  flow("ukrainian: every page on a phone", ukrainian, { locale: "uk-UA", viewport: { width: 360, height: 760 }, hasTouch: true, isMobile: true });
+  flow("ukrainian: every page on a desktop", ukrainian, { locale: "uk-UA" });
+
+  flow("ukrainian: lesson with quiz, switch, search, offline", async (p, c) => {
+    await p.goto("/lesson/entropy");
+    await p.getByRole("heading", { name: "Чому яйця не розбиваються назад" }).waitFor();
+    await see(p, "Візьми нову колоду карт");
+    await see(p, "Високу температуру");
+    await p.goto("/settings");
+    await p.getByText("English", { exact: true }).last().click();
+    await p.getByRole("heading", { name: "Settings" }).waitFor();
+    await p.goto("/lesson/entropy");
+    await see(p, "Why eggs");
+    await p.goto("/settings");
+    await p.getByText("Українська", { exact: true }).last().click();
+    await p.getByRole("heading", { name: "Налаштування" }).waitFor();
+    await p.keyboard.press("Control+k");
+    await p.keyboard.type("яйця");
+    await see(p, "Чому яйця не розбиваються назад");
+    await p.keyboard.press("Escape");
+    await p.waitForFunction(() => navigator.serviceWorker.controller);
+    await p.waitForTimeout(4000);
+    await c.setOffline(true);
+    await p.goto("/discover");
+    await p.getByRole("heading", { level: 1 }).waitFor();
+    ok(/[а-яіїє]/i.test(await p.locator("h1").first().innerText()), "offline page isn't Ukrainian");
+  }, { locale: "uk-UA" });
+
+  flow("account: a used confirmation link is explained", async (p) => {
+    await p.goto("/auth?error=access_denied&error_code=otp_expired#error_code=otp_expired");
+    await see(p, "Your email is probably confirmed already");
+  });
+}
+
 if (process.env.WITH_AUTH) {
   flow("account: sync between devices, private to the owner", async (p, c, watch) => {
     const email = `test-${Date.now()}@example.com`;

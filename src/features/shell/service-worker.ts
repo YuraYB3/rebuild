@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { tr } from "@/lib/i18n";
 
 export function registerServiceWorker() {
   if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
@@ -10,7 +11,7 @@ export function registerServiceWorker() {
         const worker = registration.installing;
         worker?.addEventListener("statechange", () => {
           if (worker.state === "activated" && hadController)
-            toast("A new version of RE:BUILD is ready", { duration: 15_000, action: { label: "Reload", onClick: () => location.reload() } });
+            toast(tr("A new version of RE:BUILD is ready"), { duration: 15_000, action: { label: tr("Reload"), onClick: () => location.reload() } });
         });
       });
     })
@@ -20,7 +21,7 @@ export function registerServiceWorker() {
 /** Asks the worker to store pages, with the files they need. Resolves with how many were stored. */
 export async function cachePages(urls: string[], onProgress: (done: number) => void): Promise<number> {
   const worker = (await navigator.serviceWorker?.ready)?.active;
-  if (!worker) throw new Error("Offline storage isn't available in this browser.");
+  if (!worker) throw new Error(tr("Offline storage isn't available in this browser."));
   const { port1, port2 } = new MessageChannel();
   return new Promise((resolve, reject) => {
     port1.onmessage = ({ data }: MessageEvent<{ done: number; stored?: number; error?: string }>) => {

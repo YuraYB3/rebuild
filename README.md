@@ -10,6 +10,7 @@ The device keeps a full copy of your data in IndexedDB, and the interface reads 
 
 ```
 content/            Lessons in Markdown. Add a file here to add a lesson.
+content/uk/         Ukrainian versions of lessons, and the names of categories
 scripts/            Builds the lesson catalogue and icons, checks the environment
 src/app/            Routes. All pages are static and hold no personal data
 src/features/       One folder per area: dashboard, lesson, planner, review, notes…
@@ -128,3 +129,19 @@ The main pages and every lesson you open work offline. **Settings, Offline** dow
 Copy a file in `content/<area>/`, change the fields at the top, and write. `npm run content` checks every file and says what is missing.
 
 RE:BUILD is a learning tool. The psychology lessons don't replace professional help.
+
+## Languages
+
+The interface is in English and Ukrainian. It follows the browser at first, and Settings has a switch. In code, write `tr("English text")` and add the Ukrainian text to `src/lib/i18n/uk.ts`. `npm test` fails when one is missing.
+
+A lesson becomes bilingual with a file of the same name in `content/uk/<area>/`. It needs `title`, `summary` and the quiz in the same order, without the answer numbers. Flutter and English lessons stay in English on purpose.
+
+## Tests, games and interview questions
+
+| File | What it feeds |
+| --- | --- |
+| `src/data/flutter-tests.ts` | The Flutter test, together with the lesson quizzes |
+| `src/data/interview.ts` | Random interview questions with answers |
+| `src/data/grammar-tests.ts` | The grammar test and the word order game |
+
+The other English games use your vocabulary. Which questions come up more often is remembered on each device and is not synced.

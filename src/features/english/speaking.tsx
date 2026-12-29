@@ -11,6 +11,7 @@ import { startSession, useActiveSession } from "@/features/session/store";
 import { diffDays } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { speak } from "@/lib/speech";
+import { lang, tr } from "@/lib/i18n";
 
 export function Speaking() {
   const today = useToday();
@@ -21,22 +22,22 @@ export function Speaking() {
   return (
     <div className="grid gap-12">
       <section>
-        <SectionTitle action={<Button variant="ghost" size="sm" onClick={() => setShift(shift + 1)}><Shuffle />Another prompt</Button>}>Today&apos;s prompt</SectionTitle>
+        <SectionTitle action={<Button variant="ghost" size="sm" onClick={() => setShift(shift + 1)}><Shuffle />{tr("Another prompt")}</Button>}>{tr("Today's prompt")}</SectionTitle>
         <Panel className="p-6 sm:p-8">
           <p className="text-[13px] text-muted-foreground">{prompt.kind}</p>
           <p className="mt-2 font-reading text-2xl leading-snug">{prompt.text}</p>
-          <p className="mt-5 text-[13px] text-muted-foreground">Phrases that may help</p>
+          <p className="mt-5 text-[13px] text-muted-foreground">{tr("Phrases that may help")}</p>
           <ul className="mt-1.5 flex flex-wrap gap-1.5">{prompt.hints.map((h) => <li key={h} className="rounded-md border px-2.5 py-1 text-sm">{h}</li>)}</ul>
           <div className="mt-6 flex flex-wrap items-center gap-2">
             <Recorder prompt={prompt.text} />
-            {!session && <Button variant="outline" onClick={() => startSession({ title: "Speaking practice", domain: "english", href: "/english?tab=speaking", targetMinutes: 10 })}>Start a 10-minute session</Button>}
+            {!session && <Button variant="outline" onClick={() => startSession({ title: "Speaking practice", domain: "english", href: "/english?tab=speaking", targetMinutes: 10 })}>{tr("Start a 10-minute session")}</Button>}
           </div>
         </Panel>
         <Recordings />
       </section>
       <section>
-        <SectionTitle>Situations</SectionTitle>
-        <p className="mb-4 max-w-2xl text-sm text-muted-foreground">Read their line, or listen to it. Answer aloud. Then compare with one possible answer.</p>
+        <SectionTitle>{tr("Situations")}</SectionTitle>
+        <p className="mb-4 max-w-2xl text-sm text-muted-foreground">{tr("Read their line, or listen to it. Answer aloud. Then compare with one possible answer.")}</p>
         <div className="divide-y rounded-lg border bg-card">{DIALOGUES.map((d) => <Situation key={d.id} dialogue={d} />)}</div>
       </section>
     </div>
@@ -58,7 +59,7 @@ function Situation({ dialogue }: { dialogue: (typeof DIALOGUES)[number] }) {
           <div key={i} className="space-y-3">
             <div className="flex items-start gap-2">
               <p className="max-w-lg rounded-lg bg-muted px-4 py-2.5 font-reading text-[17px]">{t.them}</p>
-              <Button variant="ghost" size="icon-sm" aria-label="Listen" onClick={() => speak(t.them)}><Volume2 /></Button>
+              <Button variant="ghost" size="icon-sm" aria-label={tr("Listen")} onClick={() => speak(t.them)}><Volume2 /></Button>
             </div>
             {(i < turn || shown) && (
               <div className="ml-auto max-w-lg">
@@ -69,9 +70,9 @@ function Situation({ dialogue }: { dialogue: (typeof DIALOGUES)[number] }) {
           </div>
         ))}
         <div className="flex gap-2">
-          {!shown ? <Button variant="secondary" onClick={() => setShown(true)}>Show a possible answer</Button>
-            : !last ? <Button onClick={() => { setTurn(turn + 1); setShown(false); }}>Next line</Button>
-            : <Button variant="outline" onClick={() => { setTurn(0); setShown(false); }}>Start over</Button>}
+          {!shown ? <Button variant="secondary" onClick={() => setShown(true)}>{tr("Show a possible answer")}</Button>
+            : !last ? <Button onClick={() => { setTurn(turn + 1); setShown(false); }}>{tr("Next line")}</Button>
+            : <Button variant="outline" onClick={() => { setTurn(0); setShown(false); }}>{tr("Start over")}</Button>}
         </div>
       </div>
     </details>
@@ -90,12 +91,12 @@ function Recorder({ prompt }: { prompt: string }) {
   useEffect(() => () => recorder.current?.stream.getTracks().forEach((t) => t.stop()), []);
 
   const start = async () => {
-    if (!navigator.mediaDevices?.getUserMedia || !("MediaRecorder" in window)) return void toast.error("This browser can't record audio.");
+    if (!navigator.mediaDevices?.getUserMedia || !("MediaRecorder" in window)) return void toast.error(tr("This browser can't record audio."));
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
-      return void toast.error("RE:BUILD can't use the microphone", { description: "Allow it in the browser's settings for this site, then try again." });
+      return void toast.error(tr("RE:BUILD can't use the microphone"), { description: tr("Allow it in the browser's settings for this site, then try again.") });
     }
     const chunks: Blob[] = [];
     const r = new MediaRecorder(stream);
@@ -118,19 +119,19 @@ function Recorder({ prompt }: { prompt: string }) {
   };
   const s = since ? Math.max(0, Math.floor((now - since) / 1000)) : 0;
   return since ? (
-    <Button variant="destructive" onClick={stop}><Square className="fill-current" />Stop <span className="tabular-nums">{Math.floor(s / 60)}:{String(s % 60).padStart(2, "0")}</span></Button>
+    <Button variant="destructive" onClick={stop}><Square className="fill-current" />{tr("Stop")}{" "}<span className="tabular-nums">{Math.floor(s / 60)}:{String(s % 60).padStart(2, "0")}</span></Button>
   ) : (
-    <Button onClick={() => void start()}><Mic />Record your answer</Button>
+    <Button onClick={() => void start()}><Mic />{tr("Record your answer")}</Button>
   );
 }
 
 function Recordings() {
   const rows = useLiveQuery(() => db.recordings.orderBy("id").reverse().limit(10).toArray());
-  if (!rows?.length) return <p className="mt-3 text-[13px] text-muted-foreground">Recordings stay on this device. They are not uploaded or included in backups.</p>;
+  if (!rows?.length) return <p className="mt-3 text-[13px] text-muted-foreground">{tr("Recordings stay on this device. They are not uploaded or included in backups.")}</p>;
   return (
     <div className="mt-6">
-      <SectionTitle className="mb-1">Voice diary</SectionTitle>
-      <p className="mb-2 text-[13px] text-muted-foreground">Your last ten recordings. They stay on this device, and are not uploaded or included in backups.</p>
+      <SectionTitle className="mb-1">{tr("Voice diary")}</SectionTitle>
+      <p className="mb-2 text-[13px] text-muted-foreground">{tr("Your last ten recordings. They stay on this device, and are not uploaded or included in backups.")}</p>
       <ul className="divide-y">{rows.map((r) => <RecordingRow key={r.id} id={r.id!} prompt={r.prompt} createdAt={r.createdAt} blob={r.blob} />)}</ul>
     </div>
   );
@@ -141,9 +142,9 @@ function RecordingRow({ id, prompt, createdAt, blob }: { id: number; prompt: str
   useEffect(() => () => URL.revokeObjectURL(url), [url]);
   return (
     <li className="flex flex-wrap items-center gap-3 py-3">
-      <div className="min-w-0 flex-1 basis-60"><p className="truncate text-sm">{prompt}</p><p className="text-[13px] text-muted-foreground">{new Date(createdAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p></div>
+      <div className="min-w-0 flex-1 basis-60"><p className="truncate text-sm">{prompt}</p><p className="text-[13px] text-muted-foreground">{new Date(createdAt).toLocaleString(lang() === "uk" ? "uk-UA" : "en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p></div>
       <audio controls src={url} className="h-9 w-64 max-w-full" />
-      <Button variant="ghost" size="icon-sm" aria-label="Delete recording" onClick={() => void db.recordings.delete(id)}><Trash2 /></Button>
+      <Button variant="ghost" size="icon-sm" aria-label={tr("Delete recording")} onClick={() => void db.recordings.delete(id)}><Trash2 /></Button>
     </li>
   );
 }

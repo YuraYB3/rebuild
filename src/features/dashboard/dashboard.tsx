@@ -23,12 +23,13 @@ import { activeDays, level, minutesByDomain, rhythm, xp } from "@/lib/stats";
 import { formatMinutes, plural } from "@/lib/utils";
 import { ReflectionForm } from "./reflection";
 import { Wall } from "./wall";
+import { tr } from "@/lib/i18n";
 
 const pick = <T,>(list: readonly T[], day: Day) => list[Math.abs(diffDays(day, "2026-01-01")) % list.length];
 
 function greeting() {
   const h = new Date().getHours();
-  return h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+  return h < 5 ? tr("Good night") : h < 12 ? tr("Good morning") : h < 18 ? tr("Good afternoon") : tr("Good evening");
 }
 
 export function Dashboard() {
@@ -76,21 +77,21 @@ export function Dashboard() {
         <div>
           <p className="text-sm text-muted-foreground">
             {formatDay(today, { weekday: "long", day: "numeric", month: "long" })}
-            {days !== null && days > 0 && ` · day ${days} of recovery`}
+            {days !== null && days > 0 && tr(" · day {0} of recovery", days)}
           </p>
           <h1 className="mt-1 text-[28px] font-semibold leading-tight md:text-[32px]">{greeting()}{profile.name && `, ${profile.name}`}</h1>
-          <p className="mt-2 font-reading text-[17px] text-muted-foreground">{pick(THOUGHTS, today)}</p>
+          <p className="mt-2 font-reading text-[17px] text-muted-foreground">{tr(pick(THOUGHTS, today))}</p>
         </div>
         <div className="w-full space-y-3 sm:w-64">
           {span > 0 && days !== null && (
             <div>
-              <div className="mb-1.5 flex justify-between text-[13px]"><span className="text-muted-foreground">Recovery, by your dates</span><span>{Math.min(100, Math.max(0, Math.round((days / span) * 100)))}%</span></div>
-              <Progress label="Recovery" value={(days / span) * 100} />
+              <div className="mb-1.5 flex justify-between text-[13px]"><span className="text-muted-foreground">{tr("Recovery, by your dates")}</span><span>{Math.min(100, Math.max(0, Math.round((days / span) * 100)))}%</span></div>
+              <Progress label={tr("Recovery")} value={(days / span) * 100} />
             </div>
           )}
           <div>
-            <div className="mb-1.5 flex justify-between text-[13px]"><span className="text-muted-foreground">Library explored</span><span>{stats.known} of {LESSONS.length}</span></div>
-            <Progress label="Library explored" value={(stats.known / LESSONS.length) * 100} />
+            <div className="mb-1.5 flex justify-between text-[13px]"><span className="text-muted-foreground">{tr("Library explored")}</span><span>{tr("{0} of {1}", stats.known, LESSONS.length)}</span></div>
+            <Progress label={tr("Library explored")} value={(stats.known / LESSONS.length) * 100} />
           </div>
         </div>
       </header>
@@ -99,31 +100,31 @@ export function Dashboard() {
 
       <div className="grid gap-x-8 gap-y-10 lg:grid-cols-[minmax(0,1fr)_320px]">
         <section>
-          <SectionTitle className="flex-wrap" action={<ModePicker state={plan} />}>Today&apos;s focus</SectionTitle>
+          <SectionTitle className="flex-wrap" action={<ModePicker state={plan} />}>{tr("Today's focus")}</SectionTitle>
           <PlanList state={plan} />
         </section>
 
         <Panel className="self-start">
           <div className="mb-4 flex items-baseline justify-between">
-            <h2 className="text-[15px] font-semibold">Your wall</h2>
-            <Link href="/analytics?tab=achievements" className="text-[13px] text-muted-foreground hover:text-foreground">Level {stats.level.level}</Link>
+            <h2 className="text-[15px] font-semibold">{tr("Your wall")}</h2>
+            <Link href="/analytics?tab=achievements" className="text-[13px] text-muted-foreground hover:text-foreground">{tr("Level {0}", stats.level.level)}</Link>
           </div>
           <Wall sessions={activity.sessions} />
-          <p className="mt-3 text-[13px] text-muted-foreground">{activity.sessions.length ? "One brick for every ten minutes. It only ever grows." : "Every ten minutes of learning lays one brick. Days off leave no gap."}</p>
+          <p className="mt-3 text-[13px] text-muted-foreground">{activity.sessions.length ? tr("One brick for every ten minutes. It only ever grows.") : tr("Every ten minutes of learning lays one brick. Days off leave no gap.")}</p>
           <div className="mt-4 border-t pt-4">
-            <div className="mb-1.5 flex justify-between text-[13px]"><span className="text-muted-foreground">To level {stats.level.level + 1}</span><span className="tabular-nums">{stats.xp - stats.level.start} / {stats.level.next - stats.level.start} XP</span></div>
-            <Progress label={`Progress to level ${stats.level.level + 1}`} value={stats.level.progress * 100} />
+            <div className="mb-1.5 flex justify-between text-[13px]"><span className="text-muted-foreground">{tr("To level {0}", stats.level.level + 1)}</span><span className="tabular-nums">{tr("{0} / {1} XP", stats.xp - stats.level.start, stats.level.next - stats.level.start)}</span></div>
+            <Progress label={tr("Progress to level {0}", stats.level.level + 1)} value={stats.level.progress * 100} />
           </div>
         </Panel>
       </div>
 
       <dl className="my-10 grid grid-cols-2 gap-y-6 border-y py-5 sm:grid-cols-5">
         {[
-          ["Learning time", formatMinutes(stats.total)],
-          ["Lessons completed", String(stats.completed)],
-          ["Current rhythm", stats.rhythm ? plural(stats.rhythm, "day") : "Any time"],
-          ["This week", goal ? `${Math.round((stats.week / goal) * 100)}% of ${formatMinutes(goal)}` : formatMinutes(stats.week)],
-          ["Areas explored", `${stats.areas} of ${stats.allAreas}`],
+          [tr("Learning time"), formatMinutes(stats.total)],
+          [tr("Lessons completed"), String(stats.completed)],
+          [tr("Current rhythm"), stats.rhythm ? plural(stats.rhythm, "day") : tr("Any time")],
+          [tr("This week"), goal ? tr("{0}% of {1}", Math.round((stats.week / goal) * 100), formatMinutes(goal)) : formatMinutes(stats.week)],
+          [tr("Areas explored"), tr("{0} of {1}", stats.areas, stats.allAreas)],
         ].map(([label, value]) => (
           <div key={label} className="pr-3 sm:border-l sm:pl-5 sm:first:border-l-0 sm:first:pl-0">
             <dt className="text-[13px] text-muted-foreground">{label}</dt>
@@ -135,8 +136,8 @@ export function Dashboard() {
       <div className="grid gap-x-8 gap-y-10 lg:grid-cols-2">
         <div className="space-y-10">
           <section>
-            <SectionTitle action={stats.due > 0 && <Button asChild variant="ghost" size="sm"><Link href="/review"><RotateCcw />{stats.due} to review</Link></Button>}>
-              {stats.recent.length ? "Continue learning" : "Good places to start"}
+            <SectionTitle action={stats.due > 0 && <Button asChild variant="ghost" size="sm"><Link href="/review"><RotateCcw />{tr("{0} to review", stats.due)}</Link></Button>}>
+              {stats.recent.length ? tr("Continue learning") : tr("Good places to start")}
             </SectionTitle>
             <ul className="divide-y">
               {(stats.recent.length ? stats.recent.map((p) => getLesson(p.id)) : nextUp).map((l) => l && (
@@ -145,7 +146,7 @@ export function Dashboard() {
                     <DomainBrick domain={l.domain} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium group-hover:underline">{l.title}</span>
-                      <span className="block truncate text-[13px] text-muted-foreground">{DOMAIN_META[l.domain].short} · {l.category} · {l.minutes} min</span>
+                      <span className="block truncate text-[13px] text-muted-foreground">{DOMAIN_META[l.domain].short} · {l.category} · {tr("{0} min", l.minutes)}</span>
                     </span>
                     <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
                   </Link>
@@ -156,7 +157,7 @@ export function Dashboard() {
           <SparkCard key={today} spark={pick(SPARKS, today)} />
         </div>
         <section>
-          <SectionTitle action={<Button asChild variant="ghost" size="sm"><Link href="/analytics?tab=reflections">Past days</Link></Button>}>Reflection</SectionTitle>
+          <SectionTitle action={<Button asChild variant="ghost" size="sm"><Link href="/analytics?tab=reflections">{tr("Past days")}</Link></Button>}>{tr("Reflection")}</SectionTitle>
           <ReflectionForm key={today} day={today} />
         </section>
       </div>
@@ -176,10 +177,10 @@ function Welcome() {
           if (name.trim()) void patch("profile", "me", { name: name.trim(), recoveryStart: start || null });
         }}
       >
-        <div className="grid flex-1 basis-48 gap-1.5"><Label htmlFor="w-name">What should I call you?</Label><Input id="w-name" autoComplete="given-name" value={name} onChange={(e) => setName(e.target.value)} /></div>
-        <div className="grid flex-1 basis-48 gap-1.5"><Label htmlFor="w-start">When did your recovery begin? <span className="font-normal text-muted-foreground">Optional</span></Label><Input id="w-start" type="date" value={start} onChange={(e) => setStart(e.target.value)} /></div>
-        <Button type="submit" disabled={!name.trim()}>Save</Button>
-        <p className="w-full text-[13px] text-muted-foreground">Used an account before? <Link href="/auth" className="text-foreground underline decoration-input underline-offset-4">Sign in</Link> to bring your data to this device.</p>
+        <div className="grid flex-1 basis-48 gap-1.5"><Label htmlFor="w-name">{tr("What should I call you?")}</Label><Input id="w-name" autoComplete="given-name" value={name} onChange={(e) => setName(e.target.value)} /></div>
+        <div className="grid flex-1 basis-48 gap-1.5"><Label htmlFor="w-start">{tr("When did your recovery begin?")}{" "}<span className="font-normal text-muted-foreground">{tr("Optional")}</span></Label><Input id="w-start" type="date" value={start} onChange={(e) => setStart(e.target.value)} /></div>
+        <Button type="submit" disabled={!name.trim()}>{tr("Save")}</Button>
+        <p className="w-full text-[13px] text-muted-foreground">{tr("Used an account before?")}{" "}<Link href="/auth" className="text-foreground underline decoration-input underline-offset-4">{tr("Sign in")}</Link>{" "}{tr("to bring your data to this device.")}</p>
       </form>
     </Panel>
   );

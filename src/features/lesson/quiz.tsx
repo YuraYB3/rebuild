@@ -6,6 +6,7 @@ import type { LessonMeta } from "@/lib/content";
 import { patch, table } from "@/lib/db/repo";
 import { cn } from "@/lib/utils";
 import { Inline } from "./inline";
+import { tr } from "@/lib/i18n";
 
 export function Quiz({ lesson, best }: { lesson: LessonMeta; best: number | null }) {
   const [answers, setAnswers] = useState<Record<number, number>>({});
@@ -27,8 +28,8 @@ export function Quiz({ lesson, best }: { lesson: LessonMeta; best: number | null
   return (
     <section className="mt-12 border-t pt-8" aria-labelledby="quiz-title">
       <div className="mb-5 flex items-baseline justify-between gap-4">
-        <h2 id="quiz-title" className="text-xl font-semibold">Check your understanding</h2>
-        {best !== null && <span className="text-[13px] text-muted-foreground">Best so far: {Math.round(best * total)} of {total}</span>}
+        <h2 id="quiz-title" className="text-xl font-semibold">{tr("Check your understanding")}</h2>
+        {best !== null && <span className="text-[13px] text-muted-foreground">{tr("Best so far: {0} of {1}", Math.round(best * total), total)}</span>}
       </div>
       <ol className="space-y-8">
         {lesson.quiz.map((q, i) => {
@@ -57,7 +58,7 @@ export function Quiz({ lesson, best }: { lesson: LessonMeta; best: number | null
                       <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center text-xs text-muted-foreground">
                         {right ? <Check className="size-4 text-foreground" /> : wrong ? <X className="size-4 text-destructive" /> : String.fromCharCode(65 + j)}
                       </span>
-                      <span><Inline>{o}</Inline>{right && <span className="sr-only"> (correct)</span>}</span>
+                      <span><Inline>{o}</Inline>{right && <span className="sr-only">{" "}{tr("(correct)")}</span>}</span>
                     </button>
                   );
                 })}
@@ -69,8 +70,8 @@ export function Quiz({ lesson, best }: { lesson: LessonMeta; best: number | null
       </ol>
       {answered === total && (
         <div className="mt-6 flex items-center gap-4 text-sm">
-          <p>{correct === total ? "All correct." : `${correct} of ${total} correct. The explanations above are the useful part.`}</p>
-          <Button variant="outline" size="sm" onClick={() => setAnswers({})}>Try again</Button>
+          <p>{correct === total ? tr("All correct.") : tr("{0} of {1} correct. The explanations above are the useful part.", correct, total)}</p>
+          <Button variant="outline" size="sm" onClick={() => setAnswers({})}>{tr("Try again")}</Button>
         </div>
       )}
     </section>

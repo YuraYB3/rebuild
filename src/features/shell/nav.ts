@@ -1,24 +1,25 @@
 import { Atom, BarChart3, Braces, Brain, CalendarRange, GraduationCap, Home, Languages, Library, RotateCcw, Settings, type LucideIcon } from "lucide-react";
+import { tr } from "@/lib/i18n";
 
 export interface NavItem { href: string; label: string; icon: LucideIcon }
 
 export const NAV: NavItem[][] = [
   [
-    { href: "/", label: "Dashboard", icon: Home },
-    { href: "/planner", label: "Planner", icon: CalendarRange },
-    { href: "/review", label: "Review", icon: RotateCcw },
+    { href: "/", get label() { return tr("Dashboard"); }, icon: Home },
+    { href: "/planner", get label() { return tr("Planner"); }, icon: CalendarRange },
+    { href: "/review", get label() { return tr("Review"); }, icon: RotateCcw },
   ],
   [
-    { href: "/learn", label: "Learning Hub", icon: GraduationCap },
-    { href: "/flutter", label: "Flutter", icon: Braces },
-    { href: "/english", label: "English", icon: Languages },
-    { href: "/psychology", label: "Psychology", icon: Brain },
-    { href: "/discover", label: "Discover", icon: Atom },
+    { href: "/learn", get label() { return tr("Learning Hub"); }, icon: GraduationCap },
+    { href: "/flutter", get label() { return tr("Flutter"); }, icon: Braces },
+    { href: "/english", get label() { return tr("English"); }, icon: Languages },
+    { href: "/psychology", get label() { return tr("Psychology"); }, icon: Brain },
+    { href: "/discover", get label() { return tr("Discover"); }, icon: Atom },
   ],
   [
-    { href: "/library", label: "Library", icon: Library },
-    { href: "/analytics", label: "Analytics", icon: BarChart3 },
-    { href: "/settings", label: "Settings", icon: Settings },
+    { href: "/library", get label() { return tr("Library"); }, icon: Library },
+    { href: "/analytics", get label() { return tr("Analytics"); }, icon: BarChart3 },
+    { href: "/settings", get label() { return tr("Settings"); }, icon: Settings },
   ],
 ];
 export const NAV_FLAT = NAV.flat();

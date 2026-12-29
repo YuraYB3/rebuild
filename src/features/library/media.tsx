@@ -15,24 +15,25 @@ import { useParam } from "@/hooks/use-param";
 import { create, patch, remove, restore } from "@/lib/db/repo";
 import type { MediaEntry, MediaKind, MediaStatus } from "@/lib/db/types";
 import { cn } from "@/lib/utils";
+import { tr } from "@/lib/i18n";
 
 export const KINDS: Record<MediaKind, { label: string; plural: string; icon: LucideIcon }> = {
-  book: { label: "Book", plural: "Books", icon: BookOpen },
-  podcast: { label: "Podcast", plural: "Podcasts", icon: Podcast },
-  documentary: { label: "Documentary", plural: "Documentaries", icon: Clapperboard },
-  film: { label: "Film", plural: "Films", icon: Film },
-  video: { label: "Educational video", plural: "Educational videos", icon: Video },
-  article: { label: "Article", plural: "Articles", icon: Newspaper },
+  book: { get label() { return tr("Book"); }, get plural() { return tr("Books"); }, icon: BookOpen },
+  podcast: { get label() { return tr("Podcast"); }, get plural() { return tr("Podcasts"); }, icon: Podcast },
+  documentary: { get label() { return tr("Documentary"); }, get plural() { return tr("Documentaries"); }, icon: Clapperboard },
+  film: { get label() { return tr("Film"); }, get plural() { return tr("Films"); }, icon: Film },
+  video: { get label() { return tr("Educational video"); }, get plural() { return tr("Educational videos"); }, icon: Video },
+  article: { get label() { return tr("Article"); }, get plural() { return tr("Articles"); }, icon: Newspaper },
 };
-export const STATUS: Record<MediaStatus, string> = { want: "Want to explore", in_progress: "In progress", completed: "Completed" };
+export const STATUS: Record<MediaStatus, string> = { get want() { return tr("Want to explore"); }, get in_progress() { return tr("In progress"); }, get completed() { return tr("Completed"); } };
 const STATUS_ORDER: MediaStatus[] = ["in_progress", "want", "completed"];
 
 function Stars({ value, onChange }: { value: number | null; onChange?: (v: number | null) => void }) {
   return (
-    <span className="inline-flex" role={onChange ? "group" : "img"} aria-label={value ? `${value} of 5 stars` : "Not rated"}>
+    <span className="inline-flex" role={onChange ? "group" : "img"} aria-label={value ? tr("{0} of 5 stars", value) : tr("Not rated")}>
       {[1, 2, 3, 4, 5].map((n) => {
         const star = <Star className={cn(onChange ? "size-5" : "size-3.5", (value ?? 0) >= n ? "fill-discover text-discover" : "text-muted-foreground/50")} />;
-        return onChange ? <button key={n} type="button" aria-label={`${n} of 5 stars`} aria-pressed={value === n} className="p-1 first:-ml-1" onClick={() => onChange(value === n ? null : n)}>{star}</button> : <span key={n}>{star}</span>;
+        return onChange ? <button key={n} type="button" aria-label={tr("{0} of 5 stars", n)} aria-pressed={value === n} className="p-1 first:-ml-1" onClick={() => onChange(value === n ? null : n)}>{star}</button> : <span key={n}>{star}</span>;
       })}
     </span>
   );
@@ -61,14 +62,14 @@ export function MediaLibrary() {
   return (
     <div>
       <div className="mb-5 flex flex-wrap gap-2">
-        <div className="relative min-w-52 flex-1"><Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" /><Input className="pl-9" placeholder="Find a title or author" aria-label="Find in library" value={query} onChange={(e) => setQuery(e.target.value)} /></div>
-        <SelectField label="Kind" value={kind} onChange={setKind} options={[{ value: "all", label: "All kinds" }, ...(Object.keys(KINDS) as MediaKind[]).map((k) => ({ value: k, label: KINDS[k].plural }))]} />
-        <SelectField label="Status" value={status} onChange={setStatus} options={[{ value: "all", label: "Any status" }, ...STATUS_ORDER.map((s) => ({ value: s, label: STATUS[s] }))]} />
-        <SelectField label="Sort by" value={sort} onChange={setSort} options={[{ value: "status", label: "In progress first" }, { value: "title", label: "Title" }, { value: "rating", label: "Highest rated" }, { value: "added", label: "Newest first" }]} />
-        <Button onClick={() => setEntry("new")}><Plus />Add</Button>
+        <div className="relative min-w-52 flex-1"><Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" /><Input className="pl-9" placeholder={tr("Find a title or author")} aria-label={tr("Find in library")} value={query} onChange={(e) => setQuery(e.target.value)} /></div>
+        <SelectField label={tr("Kind")} value={kind} onChange={setKind} options={[{ value: "all", label: tr("All kinds") }, ...(Object.keys(KINDS) as MediaKind[]).map((k) => ({ value: k, label: KINDS[k].plural }))]} />
+        <SelectField label={tr("Status")} value={status} onChange={setStatus} options={[{ value: "all", label: tr("Any status") }, ...STATUS_ORDER.map((s) => ({ value: s, label: STATUS[s] }))]} />
+        <SelectField label={tr("Sort by")} value={sort} onChange={setSort} options={[{ value: "status", label: tr("In progress first") }, { value: "title", label: tr("Title") }, { value: "rating", label: tr("Highest rated") }, { value: "added", label: tr("Newest first") }]} />
+        <Button onClick={() => setEntry("new")}><Plus />{tr("Add")}</Button>
       </div>
       {!shown.length ? (
-        <Empty title={rows.length ? "Nothing matches" : "Your shelf is empty"} action={<Button variant="outline" onClick={() => setEntry("new")}>Add something</Button>} />
+        <Empty title={rows.length ? tr("Nothing matches") : tr("Your shelf is empty")} action={<Button variant="outline" onClick={() => setEntry("new")}>{tr("Add something")}</Button>} />
       ) : (
         <ul className="divide-y divide-border/60">
           {shown.map((m) => {
@@ -107,38 +108,38 @@ function MediaForm({ entry, close }: { entry: MediaEntry | null; close: () => vo
     const fields: Form = { kind, title, creator: creator.trim(), category: category.trim(), status, rating, review, notes, takeaways, url, lessonIds };
     if (entry) await patch("media", entry.id, fields);
     else await create("media", fields);
-    toast.success(entry ? "Saved" : `“${title}” added`);
+    toast.success(entry ? tr("Saved") : tr("“{0}” added", title));
     close();
   };
   const del = async () => {
     if (!entry) return;
     await remove("media", entry.id);
     close();
-    toast(`“${entry.title}” deleted`, { action: { label: "Undo", onClick: () => void restore("media", entry.id) } });
+    toast(tr("“{0}” deleted", entry.title), { action: { label: tr("Undo"), onClick: () => void restore("media", entry.id) } });
   };
   return (
     <DialogContent className="max-w-2xl">
       <DialogHeader>
-        <DialogTitle>{entry ? entry.title : "Add to your library"}</DialogTitle>
-        <DialogDescription>{entry ? entry.creator : "A book, film, podcast, or anything else worth your time."}</DialogDescription>
+        <DialogTitle>{entry ? entry.title : tr("Add to your library")}</DialogTitle>
+        <DialogDescription>{entry ? entry.creator : tr("A book, film, podcast, or anything else worth your time.")}</DialogDescription>
       </DialogHeader>
       <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); void save(); }}>
-        <Segmented<MediaStatus> label="Status" value={form.status} onChange={(status) => set({ status })} options={(["want", "in_progress", "completed"] as const).map((s) => ({ value: s, label: STATUS[s] }))} />
+        <Segmented<MediaStatus> label={tr("Status")} value={form.status} onChange={(status) => set({ status })} options={(["want", "in_progress", "completed"] as const).map((s) => ({ value: s, label: STATUS[s] }))} />
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="grid gap-1.5"><Label htmlFor="media-title">Title</Label><Input required {...text("title")} /></div>
-          <div className="grid gap-1.5"><Label htmlFor="media-creator">Author or creator</Label><Input {...text("creator")} /></div>
-          <div className="grid gap-1.5"><Label htmlFor="media-kind">Kind</Label><SelectField id="media-kind" value={form.kind} onChange={(kind) => set({ kind })} options={(Object.keys(KINDS) as MediaKind[]).map((k) => ({ value: k, label: KINDS[k].label }))} /></div>
-          <div className="grid gap-1.5"><Label htmlFor="media-category">Category</Label><Input {...text("category")} /></div>
+          <div className="grid gap-1.5"><Label htmlFor="media-title">{tr("Title")}</Label><Input required {...text("title")} /></div>
+          <div className="grid gap-1.5"><Label htmlFor="media-creator">{tr("Author or creator")}</Label><Input {...text("creator")} /></div>
+          <div className="grid gap-1.5"><Label htmlFor="media-kind">{tr("Kind")}</Label><SelectField id="media-kind" value={form.kind} onChange={(kind) => set({ kind })} options={(Object.keys(KINDS) as MediaKind[]).map((k) => ({ value: k, label: KINDS[k].label }))} /></div>
+          <div className="grid gap-1.5"><Label htmlFor="media-category">{tr("Category")}</Label><Input {...text("category")} /></div>
         </div>
-        <div className="grid gap-1"><span className="text-[13px] font-medium">Rating</span><Stars value={form.rating} onChange={(rating) => set({ rating })} /></div>
-        <div className="grid gap-1.5"><Label htmlFor="media-notes">Notes</Label><Textarea {...text("notes")} /></div>
-        <div className="grid gap-1.5"><Label htmlFor="media-takeaways">Key takeaways</Label><Textarea placeholder="What do you want to remember in a year?" {...text("takeaways")} /></div>
-        <div className="grid gap-1.5"><Label htmlFor="media-review">Personal review</Label><Textarea {...text("review")} /></div>
-        <div className="grid gap-1.5"><Label htmlFor="media-url">Link</Label><Input inputMode="url" placeholder="https://" {...text("url")} />{entry?.url && <a className="text-[13px] text-muted-foreground underline underline-offset-4 hover:text-foreground" href={entry.url} target="_blank" rel="noreferrer">Open link</a>}</div>
-        <div className="grid gap-1.5"><span className="text-[13px] font-medium">Related lessons</span><LessonPicker value={form.lessonIds} onChange={(lessonIds) => set({ lessonIds })} /></div>
+        <div className="grid gap-1"><span className="text-[13px] font-medium">{tr("Rating")}</span><Stars value={form.rating} onChange={(rating) => set({ rating })} /></div>
+        <div className="grid gap-1.5"><Label htmlFor="media-notes">{tr("Notes")}</Label><Textarea {...text("notes")} /></div>
+        <div className="grid gap-1.5"><Label htmlFor="media-takeaways">{tr("Key takeaways")}</Label><Textarea placeholder={tr("What do you want to remember in a year?")} {...text("takeaways")} /></div>
+        <div className="grid gap-1.5"><Label htmlFor="media-review">{tr("Personal review")}</Label><Textarea {...text("review")} /></div>
+        <div className="grid gap-1.5"><Label htmlFor="media-url">{tr("Link")}</Label><Input inputMode="url" placeholder={"https://"} {...text("url")} />{entry?.url && <a className="text-[13px] text-muted-foreground underline underline-offset-4 hover:text-foreground" href={entry.url} target="_blank" rel="noreferrer">{tr("Open link")}</a>}</div>
+        <div className="grid gap-1.5"><span className="text-[13px] font-medium">{tr("Related lessons")}</span><LessonPicker value={form.lessonIds} onChange={(lessonIds) => set({ lessonIds })} /></div>
         <DialogFooter className="sm:justify-between">
-          {entry ? <Button variant="ghost" onClick={() => void del()}>Delete</Button> : <span />}
-          <Button type="submit" disabled={!form.title.trim()}>{entry ? "Save" : "Add"}</Button>
+          {entry ? <Button variant="ghost" onClick={() => void del()}>{tr("Delete")}</Button> : <span />}
+          <Button type="submit" disabled={!form.title.trim()}>{entry ? tr("Save") : tr("Add")}</Button>
         </DialogFooter>
       </form>
     </DialogContent>

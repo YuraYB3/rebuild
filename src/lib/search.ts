@@ -1,8 +1,9 @@
 import { getLesson, lessonHref, LESSONS } from "@/lib/content";
 import type { Highlight, LessonProgress, MediaEntry, Note, VocabCard } from "@/lib/db/types";
 import type { Domain } from "@/lib/domains";
+import { lang, tr } from "@/lib/i18n";
 
-export type SearchIndex = { id: string; text: string }[];
+export type SearchIndex = { id: string; text: string; uk?: string }[];
 export interface SearchHit { type: "lesson" | "note" | "vocab" | "media" | "highlight"; id: string; title: string; detail: string; href: string; domain?: Domain }
 
 let loading: Promise<SearchIndex> | null = null;
@@ -51,7 +52,7 @@ export function search(
   if (!terms.length) return [];
   const out: (SearchHit & { score: number })[] = [];
   const add = (hit: SearchHit, s: number) => s > 0 && out.push({ ...hit, score: s });
-  const body = new Map(data.index.map((i) => [i.id, i.text]));
+  const body = new Map(data.index.map((i) => [i.id, lang() === "uk" && i.uk ? `${i.uk} ${i.text}` : i.text]));
   const own = new Map(data.progress.map((p) => [p.id, p.note]));
 
   for (const l of LESSONS) {
@@ -59,10 +60,10 @@ export function search(
     const note = own.get(l.id) ?? "";
     const s = score(terms, [[l.title, 10], [l.category, 5], [l.summary, 4], [note, 4], [text, 1]]);
     const inMeta = score(terms, [[l.title, 1], [l.summary, 1], [l.category, 1]]) > 0;
-    add({ type: "lesson", id: l.id, title: l.title, domain: l.domain, href: lessonHref(l.id), detail: inMeta ? l.summary : snippet(score(terms, [[note, 1]]) ? `Your note: ${note}` : text, terms[0]) }, s);
+    add({ type: "lesson", id: l.id, title: l.title, domain: l.domain, href: lessonHref(l.id), detail: inMeta ? l.summary : snippet(score(terms, [[note, 1]]) ? tr("Your note: {0}", note) : text, terms[0]) }, s);
   }
   for (const n of data.notes)
-    add({ type: "note", id: n.id, title: n.title || "Untitled", href: `/library?tab=notes&note=${encodeURIComponent(n.id)}`, detail: snippet(n.body, terms[0]) }, score(terms, [[n.title, 10], [n.tags.join(" "), 6], [n.category, 4], [n.body, 3]]));
+    add({ type: "note", id: n.id, title: n.title || tr("Untitled"), href: `/library?tab=notes&note=${encodeURIComponent(n.id)}`, detail: snippet(n.body, terms[0]) }, score(terms, [[n.title, 10], [n.tags.join(" "), 6], [n.category, 4], [n.body, 3]]));
   for (const v of data.vocab)
     add({ type: "vocab", id: v.id, title: v.term, href: `/english?tab=vocabulary&word=${encodeURIComponent(v.id)}`, detail: `${v.definition}${v.translation ? ` · ${v.translation}` : ""}` }, score(terms, [[v.term, 10], [v.translation, 8], [v.definition, 3], [v.note, 3], [v.example, 1]]));
   for (const m of data.media)

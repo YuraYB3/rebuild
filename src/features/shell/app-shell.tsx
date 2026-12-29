@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { CommandMenu, openCommandMenu } from "./command-menu";
 import { isActive, NAV, NAV_FLAT, type NavItem } from "./nav";
 import { SyncBadge } from "./sync-badge";
+import { tr } from "@/lib/i18n";
 
 const SIDEBAR_KEY = "rebuild:sidebar";
 const sidebarListeners = new Set<() => void>();
@@ -56,29 +57,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh">
       <a href="#content" className="sr-only z-50 rounded-md bg-primary px-3 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
-        Skip to content
+        {tr("Skip to content")}
       </a>
 
       <aside className={cn("sticky top-0 hidden h-dvh shrink-0 flex-col border-r px-3 py-3 transition-[width] duration-200 md:flex", collapsed ? "w-14" : "w-56")}>
         <div className={cn("mb-3 flex h-8 items-center justify-between", collapsed && "justify-center")}>
-          <Link href="/" className={cn("flex items-center gap-2 px-1.5", collapsed && "px-0")} aria-label="RE:BUILD dashboard">
+          <Link href="/" className={cn("flex items-center gap-2 px-1.5", collapsed && "px-0")} aria-label={tr("RE:BUILD dashboard")}>
             <LogoMark />
             {!collapsed && <Wordmark />}
           </Link>
           {!collapsed && (
-            <Button variant="ghost" size="icon-sm" onClick={toggle} aria-label="Collapse sidebar"><PanelLeft /></Button>
+            <Button variant="ghost" size="icon-sm" onClick={toggle} aria-label={tr("Collapse sidebar")}><PanelLeft /></Button>
           )}
         </div>
-        {collapsed && <Button variant="ghost" size="icon-sm" onClick={toggle} aria-label="Expand sidebar"><PanelLeft /></Button>}
+        {collapsed && <Button variant="ghost" size="icon-sm" onClick={toggle} aria-label={tr("Expand sidebar")}><PanelLeft /></Button>}
         <button
           onClick={openCommandMenu}
-          aria-label="Search"
+          aria-label={tr("Search")}
           className={cn("mb-4 flex h-8 items-center gap-2.5 rounded-md border bg-card px-2 text-[13px] text-muted-foreground hover:text-foreground", collapsed && "w-8 justify-center border-0 bg-transparent px-0 hover:bg-accent")}
         >
           <Search className="size-4 shrink-0" />
-          {!collapsed && <><span className="flex-1 text-left">Search</span><kbd className="font-sans text-xs">Ctrl K</kbd></>}
+          {!collapsed && <><span className="flex-1 text-left">{tr("Search")}</span><kbd className="font-sans text-xs">{tr("Ctrl K")}</kbd></>}
         </button>
-        <nav aria-label="Main" className="flex flex-1 flex-col gap-4 overflow-y-auto">
+        <nav aria-label={tr("Main")} className="flex flex-1 flex-col gap-4 overflow-y-auto">
           {NAV.map((group, i) => (
             <div key={i} className="flex flex-col gap-0.5">
               {group.map((item) => <SidebarLink key={item.href} item={item} collapsed={collapsed} active={isActive(item.href, path)} />)}
@@ -90,32 +91,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex items-center justify-between border-b bg-background/95 px-4 pb-2 pt-[calc(0.5rem+env(safe-area-inset-top))] backdrop-blur md:hidden">
-          <Link href="/" className="flex items-center gap-2" aria-label="RE:BUILD dashboard"><LogoMark /><Wordmark /></Link>
+          <Link href="/" className="flex items-center gap-2" aria-label={tr("RE:BUILD dashboard")}><LogoMark /><Wordmark /></Link>
           <div className="flex items-center gap-1">
             <SyncBadge compact />
-            <Button variant="ghost" size="icon" onClick={openCommandMenu} aria-label="Search"><Search /></Button>
+            <Button variant="ghost" size="icon" onClick={openCommandMenu} aria-label={tr("Search")}><Search /></Button>
           </div>
         </header>
         <main id="content" className="flex-1 pb-36 md:pb-20">{children}</main>
       </div>
 
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      <nav aria-label={tr("Main")} className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
         {mobile.map((item) => {
           const active = isActive(item.href, path);
           return (
             <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={cn("flex h-14 flex-col items-center justify-center gap-1 text-[11px] text-muted-foreground", active && "text-foreground")}>
               <item.icon className="size-5" />
-              {item.label === "Dashboard" ? "Today" : item.label === "Learning Hub" ? "Learn" : item.label}
+              {item.label === "Dashboard" ? tr("Today") : item.label === "Learning Hub" ? tr("Learn") : item.label}
             </Link>
           );
         })}
         <Sheet open={more} onOpenChange={setMore}>
           <SheetTrigger className="flex h-14 flex-col items-center justify-center gap-1 text-[11px] text-muted-foreground">
             <Ellipsis className="size-5" />
-            More
+            {tr("More")}
           </SheetTrigger>
           <SheetContent>
-            <SheetTitle className="sr-only">All pages</SheetTitle>
+            <SheetTitle className="sr-only">{tr("All pages")}</SheetTitle>
             <div className="grid grid-cols-2 gap-1">
               {NAV_FLAT.map((item) => (
                 <SheetClose asChild key={item.href}>

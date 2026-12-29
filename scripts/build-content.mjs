@@ -7,6 +7,8 @@ import matter from "gray-matter";
 const root = path.resolve(import.meta.dirname, "..");
 const DOMAINS = ["flutter", "english", "psychology", "discover"];
 const LEVELS = ["intro", "intermediate", "advanced"];
+const plain = (md) => md.replace(/```[\s\S]*?```/g, " ").replace(/[#>*_`|[\]]/g, " ").replace(/\(https?:[^)]+\)/g, " ").replace(/\s+/g, " ").trim();
+const ukCategories = JSON.parse(fs.readFileSync(path.join(root, "content/uk/categories.json"), "utf8"));
 const errors = [];
 const lessons = [];
 const search = [];
@@ -27,12 +29,23 @@ for (const domain of DOMAINS) {
       if (Array.isArray(q.options) && q.options.some((o) => typeof o !== "string")) bad(`quiz question ${i + 1} has an unquoted option`);
     });
     if (lessons.some((l) => l.id === id)) bad("the file name is already used by another lesson");
+    // An optional Ukrainian version: the same texts, with the same quiz in the same order.
+    const ukFile = path.join(root, "content/uk", domain, file);
+    let uk, ukText;
+    if (fs.existsSync(ukFile)) {
+      const t = matter(fs.readFileSync(ukFile, "utf8"));
+      const q = t.data.quiz ?? [];
+      if (!ukCategories[data.category]) bad(`content/uk/categories.json has no "${data.category}"`);
+      for (const key of ["title", "summary"]) if (!t.data[key]) bad(`the Ukrainian version is missing "${key}"`);
+      if (q.length !== quiz.length || q.some((x, i) => !x.q || !x.why || x.options?.length !== quiz[i].options.length || x.options.some((o) => typeof o !== "string"))) bad("the quiz of the Ukrainian version doesn't match");
+      uk = { title: t.data.title, category: ukCategories[data.category], summary: t.data.summary, quiz: q.map((x, i) => ({ q: x.q, options: x.options, answer: quiz[i].answer, why: x.why })) };
+      ukText = plain(t.content);
+    }
     lessons.push({
       id, domain, title: data.title, category: data.category, difficulty: data.difficulty, minutes: data.minutes,
-      summary: data.summary, order: data.order ?? 999, related: data.related ?? [], quiz,
+      summary: data.summary, order: data.order ?? 999, related: data.related ?? [], quiz, uk,
     });
-    const text = content.replace(/```[\s\S]*?```/g, " ").replace(/[#>*_`|[\]]/g, " ").replace(/\(https?:[^)]+\)/g, " ").replace(/\s+/g, " ").trim();
-    search.push({ id, text });
+    search.push({ id, text: plain(content), uk: ukText });
   }
 }
 const ids = new Set(lessons.map((l) => l.id));

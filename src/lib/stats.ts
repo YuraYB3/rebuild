@@ -2,6 +2,7 @@ import type { LessonMeta } from "@/lib/content/types";
 import { DOMAINS, type Domain } from "@/lib/domains";
 import type { LessonProgress, MediaEntry, Note, Reflection, Review, Session, VocabCard } from "@/lib/db/types";
 import { addDays, diffDays, startOfWeek, toDay, type Day } from "@/lib/dates";
+import { tr } from "@/lib/i18n";
 
 export interface Activity {
   lessons: LessonMeta[];
@@ -85,27 +86,27 @@ export function achievements(a: Activity): Achievement[] {
   const allCats = (d: Domain) => new Set(a.lessons.filter((l) => l.domain === d).map((l) => l.category)).size;
   const refreshed = a.reviews.filter((r) => r.kind === "lesson").length;
   return [
-    { id: "lesson-1", group: "Milestones", title: "First brick", description: "Complete your first lesson", value: done.length, target: 1 },
-    { id: "lesson-10", group: "Milestones", title: "Ten lessons in", description: "Complete 10 lessons", value: done.length, target: 10 },
-    { id: "lesson-40", group: "Milestones", title: "Load-bearing", description: "Complete 40 lessons", value: done.length, target: 40 },
-    { id: "hours-10", group: "Milestones", title: "Ten hours", description: "Spend 10 hours learning", value: total, target: 600, unit: "min" },
-    { id: "hours-50", group: "Milestones", title: "Fifty hours", description: "Spend 50 hours learning", value: total, target: 3000, unit: "min" },
-    { id: "flutter-10h", group: "Milestones", title: "Back under the hood", description: "10 hours of Flutter", value: by.flutter, target: 600, unit: "min" },
-    { id: "words-25", group: "Milestones", title: "Warm-up vocabulary", description: "Learn 25 English words", value: words, target: 25 },
-    { id: "words-100", group: "Milestones", title: "A hundred words", description: "Learn 100 English words", value: words, target: 100 },
-    { id: "words-strong-50", group: "Milestones", title: "They stuck", description: "Keep 50 words in memory for 3 weeks or more", value: strong, target: 50 },
-    { id: "refresh-25", group: "Milestones", title: "Still sharp", description: "Refresh 25 concepts you already knew", value: refreshed, target: 25 },
-    { id: "explore-all", group: "Explorer", title: "Four corners", description: "Complete a lesson in every area", value: DOMAINS.filter((d) => inDomain(d).length > 0).length, target: 4 },
-    { id: "explore-discover-5", group: "Explorer", title: "Wanderer", description: "Explore 5 subjects in Discover", value: cats("discover"), target: 5 },
-    { id: "explore-discover-all", group: "Explorer", title: "Polymath's map", description: "Explore every subject in Discover", value: cats("discover"), target: allCats("discover") },
-    { id: "psychology-5", group: "Explorer", title: "Observer", description: "Complete 5 psychology topics", value: inDomain("psychology").length, target: 5 },
-    { id: "psychology-15", group: "Explorer", title: "Student of behaviour", description: "Complete 15 psychology topics", value: inDomain("psychology").length, target: 15 },
-    { id: "notes-10", group: "Explorer", title: "Own words", description: "Write 10 notes", value: a.notes.length, target: 10 },
-    { id: "media-5", group: "Explorer", title: "Off the shelf", description: "Finish 5 books, films or podcasts", value: a.media.filter((m) => m.status === "completed").length, target: 5 },
-    { id: "days-7", group: "Consistency", title: "Seven days of learning", description: "On any 7 days, not in a row", value: days, target: 7 },
-    { id: "days-30", group: "Consistency", title: "Thirty days of learning", description: "On any 30 days, not in a row", value: days, target: 30 },
-    { id: "days-100", group: "Consistency", title: "A hundred days", description: "On any 100 days, not in a row", value: days, target: 100 },
-    { id: "reflect-10", group: "Consistency", title: "Looking back", description: "Write 10 daily reflections", value: a.reflections.length, target: 10 },
+    { id: "lesson-1", group: "Milestones", title: tr("First brick"), description: tr("Complete your first lesson"), value: done.length, target: 1 },
+    { id: "lesson-10", group: "Milestones", title: tr("Ten lessons in"), description: tr("Complete 10 lessons"), value: done.length, target: 10 },
+    { id: "lesson-40", group: "Milestones", title: tr("Load-bearing"), description: tr("Complete 40 lessons"), value: done.length, target: 40 },
+    { id: "hours-10", group: "Milestones", title: tr("Ten hours"), description: tr("Spend 10 hours learning"), value: total, target: 600, unit: "min" },
+    { id: "hours-50", group: "Milestones", title: tr("Fifty hours"), description: tr("Spend 50 hours learning"), value: total, target: 3000, unit: "min" },
+    { id: "flutter-10h", group: "Milestones", title: tr("Back under the hood"), description: tr("10 hours of Flutter"), value: by.flutter, target: 600, unit: "min" },
+    { id: "words-25", group: "Milestones", title: tr("Warm-up vocabulary"), description: tr("Learn 25 English words"), value: words, target: 25 },
+    { id: "words-100", group: "Milestones", title: tr("A hundred words"), description: tr("Learn 100 English words"), value: words, target: 100 },
+    { id: "words-strong-50", group: "Milestones", title: tr("They stuck"), description: tr("Keep 50 words in memory for 3 weeks or more"), value: strong, target: 50 },
+    { id: "refresh-25", group: "Milestones", title: tr("Still sharp"), description: tr("Refresh 25 concepts you already knew"), value: refreshed, target: 25 },
+    { id: "explore-all", group: "Explorer", title: tr("Four corners"), description: tr("Complete a lesson in every area"), value: DOMAINS.filter((d) => inDomain(d).length > 0).length, target: 4 },
+    { id: "explore-discover-5", group: "Explorer", title: tr("Wanderer"), description: tr("Explore 5 subjects in Discover"), value: cats("discover"), target: 5 },
+    { id: "explore-discover-all", group: "Explorer", title: tr("Polymath's map"), description: tr("Explore every subject in Discover"), value: cats("discover"), target: allCats("discover") },
+    { id: "psychology-5", group: "Explorer", title: tr("Observer"), description: tr("Complete 5 psychology topics"), value: inDomain("psychology").length, target: 5 },
+    { id: "psychology-15", group: "Explorer", title: tr("Student of behaviour"), description: tr("Complete 15 psychology topics"), value: inDomain("psychology").length, target: 15 },
+    { id: "notes-10", group: "Explorer", title: tr("Own words"), description: tr("Write 10 notes"), value: a.notes.length, target: 10 },
+    { id: "media-5", group: "Explorer", title: tr("Off the shelf"), description: tr("Finish 5 books, films or podcasts"), value: a.media.filter((m) => m.status === "completed").length, target: 5 },
+    { id: "days-7", group: "Consistency", title: tr("Seven days of learning"), description: tr("On any 7 days, not in a row"), value: days, target: 7 },
+    { id: "days-30", group: "Consistency", title: tr("Thirty days of learning"), description: tr("On any 30 days, not in a row"), value: days, target: 30 },
+    { id: "days-100", group: "Consistency", title: tr("A hundred days"), description: tr("On any 100 days, not in a row"), value: days, target: 100 },
+    { id: "reflect-10", group: "Consistency", title: tr("Looking back"), description: tr("Write 10 daily reflections"), value: a.reflections.length, target: 10 },
   ];
 }
 

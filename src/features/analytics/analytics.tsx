@@ -14,6 +14,7 @@ import { DOMAIN_META, DOMAINS } from "@/lib/domains";
 import { achievements, activeDays, cumulative, level, minutesByDomain, REST_DAYS, rhythm, timeSeries, xp, type Activity, type Grain } from "@/lib/stats";
 import { cn, formatMinutes, plural } from "@/lib/utils";
 import { GrowthChart, Heatmap, TimeChart } from "./charts";
+import { tr } from "@/lib/i18n";
 
 export function AnalyticsPage() {
   const [tab, setTab] = useParam("tab");
@@ -21,12 +22,12 @@ export function AnalyticsPage() {
   const today = useToday();
   return (
     <Page>
-      <PageHeader title="Analytics" description="What you have built so far. A quiet week is information, not a verdict." />
+      <PageHeader title={tr("Analytics")} description={tr("What you have built so far. A quiet week is information, not a verdict.")} />
       <Tabs value={tab ?? "overview"} onValueChange={(t) => setTab(t)}>
         <TabsList>
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="achievements">Achievements</TabsTrigger>
-          <TabsTrigger value="reflections">Reflections</TabsTrigger>
+          <TabsTrigger value="overview">{tr("Overview")}</TabsTrigger>
+          <TabsTrigger value="achievements">{tr("Achievements")}</TabsTrigger>
+          <TabsTrigger value="reflections">{tr("Reflections")}</TabsTrigger>
         </TabsList>
         {!activity || !today ? <Skeleton className="mt-6 h-96" /> : (
           <>
@@ -60,26 +61,26 @@ function Overview({ a, today }: { a: Activity; today: Day }) {
       <div>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
           {[
-            ["All learning time", formatMinutes(sum)],
-            ["This week", formatMinutes(week)],
-            ["Lessons completed", String(done.size)],
-            ["Words started", String(a.vocab.filter((v) => v.firstReviewedAt).length)],
-            ["Topics explored", String(topics)],
-            ["Active days, last 4 weeks", String(month)],
+            [tr("All learning time"), formatMinutes(sum)],
+            [tr("This week"), formatMinutes(week)],
+            [tr("Lessons completed"), String(done.size)],
+            [tr("Words started"), String(a.vocab.filter((v) => v.firstReviewedAt).length)],
+            [tr("Topics explored"), String(topics)],
+            [tr("Active days, last 4 weeks"), String(month)],
           ].map(([k, v]) => <div key={k} className="flex flex-col justify-between"><dt className="text-[13px] text-muted-foreground">{k}</dt><dd className="mt-1 text-xl font-semibold">{v}</dd></div>)}
         </dl>
         <p className="mt-5 text-[13px] text-muted-foreground">
-          {days.length ? `Current rhythm: ${plural(rhythm(days, today), "learning day")}. Up to ${REST_DAYS} rest days in a row never break it.` : "These numbers are real, so they start at zero. Finish a session or a lesson, and the charts begin."}
+          {days.length ? tr("Current rhythm: {0}. Up to {1} rest days in a row never break it.", plural(rhythm(days, today), "learning day"), REST_DAYS) : tr("These numbers are real, so they start at zero. Finish a session or a lesson, and the charts begin.")}
         </p>
       </div>
       <section>
-        <SectionTitle className="flex-wrap" action={<Segmented<Grain> label="Group by" value={grain} onChange={setGrain} options={[{ value: "day", label: "Days" }, { value: "week", label: "Weeks" }, { value: "month", label: "Months" }]} />}>Learning time</SectionTitle>
+        <SectionTitle className="flex-wrap" action={<Segmented<Grain> label={tr("Group by")} value={grain} onChange={setGrain} options={[{ value: "day", label: tr("Days") }, { value: "week", label: tr("Weeks") }, { value: "month", label: tr("Months") }]} />}>{tr("Learning time")}</SectionTitle>
         <TimeChart data={series} grain={grain} />
       </section>
-      <section><SectionTitle>Consistency</SectionTitle><Heatmap sessions={a.sessions} today={today} /></section>
+      <section><SectionTitle>{tr("Consistency")}</SectionTitle><Heatmap sessions={a.sessions} today={today} /></section>
       <div className="grid gap-x-12 gap-y-14 lg:grid-cols-2">
         <section>
-          <SectionTitle>Where the time goes</SectionTitle>
+          <SectionTitle>{tr("Where the time goes")}</SectionTitle>
           <ul className="space-y-4">
             {ranked.map((d) => (
               <li key={d}>
@@ -90,12 +91,12 @@ function Overview({ a, today }: { a: Activity; today: Day }) {
           </ul>
         </section>
         <section>
-          <SectionTitle>Progress over time</SectionTitle>
-          <div className="grid gap-8 sm:grid-cols-2"><GrowthChart data={growth} field="lessons" label="Lessons completed" /><GrowthChart data={growth} field="words" label="Words started" /></div>
+          <SectionTitle>{tr("Progress over time")}</SectionTitle>
+          <div className="grid gap-8 sm:grid-cols-2"><GrowthChart data={growth} field="lessons" label={tr("Lessons completed")} /><GrowthChart data={growth} field="words" label={tr("Words started")} /></div>
         </section>
       </div>
       <section>
-        <SectionTitle>Progress by category</SectionTitle>
+        <SectionTitle>{tr("Progress by category")}</SectionTitle>
         <div className="grid gap-x-12 gap-y-8 md:grid-cols-2">
           {DOMAINS.map((d) => (
             <div key={d}>
@@ -104,7 +105,7 @@ function Overview({ a, today }: { a: Activity; today: Day }) {
                 {categoriesIn(d).map((c) => {
                   const list = lessonsIn(d).filter((l) => l.category === c);
                   const n = list.filter((l) => done.has(l.id)).length;
-                  return <li key={c} className="grid grid-cols-[minmax(0,1fr)_6rem_3rem] items-center gap-3 py-1 text-[13px]"><span className="truncate text-muted-foreground">{c}</span><Progress label={`${c}: ${n} of ${list.length}`} value={(n / list.length) * 100} color={DOMAIN_META[d].color} /><span className="text-right tabular-nums">{n}/{list.length}</span></li>;
+                  return <li key={c} className="grid grid-cols-[minmax(0,1fr)_6rem_3rem] items-center gap-3 py-1 text-[13px]"><span className="truncate text-muted-foreground">{c}</span><Progress label={tr("{0}: {1} of {2}", c, n, list.length)} value={(n / list.length) * 100} color={DOMAIN_META[d].color} /><span className="text-right tabular-nums">{n}/{list.length}</span></li>;
                 })}
               </ul>
             </div>
@@ -123,14 +124,14 @@ function Achievements({ a }: { a: Activity }) {
   return (
     <div>
       <div className="mb-10 max-w-md">
-        <p className="text-2xl font-semibold">Level {lv.level}</p>
-        <p className="mb-3 mt-1 text-sm text-muted-foreground">{points} XP. {lv.next - points} more to level {lv.level + 1}.</p>
-        <Progress label="Progress to the next level" value={lv.progress * 100} />
-        <p className="mt-3 text-[13px] text-muted-foreground">A minute of learning is 1 XP, a new lesson 20, a review 2, a reflection 5. XP never goes down.</p>
+        <p className="text-2xl font-semibold">{tr("Level {0}", lv.level)}</p>
+        <p className="mb-3 mt-1 text-sm text-muted-foreground">{tr("{0} XP. {1} more to level {2}.", points, lv.next - points, lv.level + 1)}</p>
+        <Progress label={tr("Progress to the next level")} value={lv.progress * 100} />
+        <p className="mt-3 text-[13px] text-muted-foreground">{tr("A minute of learning is 1 XP, a new lesson 20, a review 2, a reflection 5. XP never goes down.")}</p>
       </div>
       {(["Milestones", "Explorer", "Consistency"] as const).map((g) => (
         <section key={g} className="mb-10">
-          <SectionTitle>{g === "Explorer" ? "Explorer badges" : g}</SectionTitle>
+          <SectionTitle>{g === "Explorer" ? tr("Explorer badges") : tr(g)}</SectionTitle>
           <ul className="grid gap-x-10 sm:grid-cols-2">
             {list.filter((x) => x.group === g).map((x) => {
               const at = unlocked.get(x.id);
@@ -142,7 +143,7 @@ function Achievements({ a }: { a: Activity }) {
                   <div className="min-w-0 flex-1">
                     <p className={cn("font-medium", !got && "text-muted-foreground")}>{x.title}</p>
                     <p className="text-[13px] text-muted-foreground">{x.description}</p>
-                    {!got && <Progress className="mt-2.5" label={`${x.title}: ${fmt(x.value)} of ${fmt(x.target)}`} value={(x.value / x.target) * 100} />}
+                    {!got && <Progress className="mt-2.5" label={tr("{0}: {1} of {2}", x.title, fmt(x.value), fmt(x.target))} value={(x.value / x.target) * 100} />}
                   </div>
                   <span className="shrink-0 text-[13px] text-muted-foreground">{got ? at && formatDay(toDay(new Date(at))) : `${fmt(Math.min(x.value, x.target))} / ${fmt(x.target)}`}</span>
                 </li>
@@ -155,17 +156,17 @@ function Achievements({ a }: { a: Activity }) {
   );
 }
 
-const FEELING = ["", "Rough", "Low", "Okay", "Good", "Great"];
+const feeling = (n: number) => [tr("Rough"), tr("Low"), tr("Okay"), tr("Good"), tr("Great")][n - 1];
 function Reflections({ a }: { a: Activity }) {
   const rows = [...a.reflections].sort((x, y) => y.day.localeCompare(x.day));
-  if (!rows.length) return <Empty title="No reflections yet">Your answers from the dashboard are collected here, day by day.</Empty>;
+  if (!rows.length) return <Empty title={tr("No reflections yet")}>{tr("Your answers from the dashboard are collected here, day by day.")}</Empty>;
   return (
     <ul className="max-w-3xl divide-y">
       {rows.map((r) => (
         <li key={r.id} className="grid gap-x-8 gap-y-3 py-6 sm:grid-cols-[9rem_minmax(0,1fr)]">
-          <div><p className="font-medium">{formatDay(r.day, { day: "numeric", month: "long" })}</p>{r.feeling && <p className="text-[13px] text-muted-foreground">Felt {FEELING[r.feeling].toLowerCase()}</p>}</div>
+          <div><p className="font-medium">{formatDay(r.day, { day: "numeric", month: "long" })}</p>{r.feeling && <p className="text-[13px] text-muted-foreground">{tr("Felt {0}", feeling(r.feeling).toLowerCase())}</p>}</div>
           <dl className="space-y-3">
-            {([["Learned", r.learned], ["Interesting", r.interesting], ["Explore next", r.next]] as const).filter(([, v]) => v.trim()).map(([k, v]) => <div key={k}><dt className="text-[13px] text-muted-foreground">{k}</dt><dd className="whitespace-pre-wrap font-reading">{v}</dd></div>)}
+            {([[tr("Learned"), r.learned], [tr("Interesting"), r.interesting], [tr("Explore next"), r.next]] as const).filter(([, v]) => v.trim()).map(([k, v]) => <div key={k}><dt className="text-[13px] text-muted-foreground">{k}</dt><dd className="whitespace-pre-wrap font-reading">{v}</dd></div>)}
           </dl>
         </li>
       ))}

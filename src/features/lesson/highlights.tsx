@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useRows } from "@/hooks/use-data";
 import type { LessonMeta } from "@/lib/content";
 import { create, remove, restore } from "@/lib/db/repo";
+import { tr } from "@/lib/i18n";
 
 /** Finds the quote in the rendered text. Only the ranges are painted, so the lesson's markup stays untouched. */
 function findRange(root: HTMLElement, quote: string): Range | null {
@@ -91,30 +92,30 @@ export function Highlights({ lesson, article }: { lesson: LessonMeta; article: R
   };
   const del = async (id: string) => {
     await remove("highlights", id);
-    toast("Highlight removed", { action: { label: "Undo", onClick: () => void restore("highlights", id) } });
+    toast(tr("Highlight removed"), { action: { label: tr("Undo"), onClick: () => void restore("highlights", id) } });
   };
 
   return (
     <>
       {selection && (
         <div className="fixed z-40 flex -translate-x-1/2 gap-0.5 rounded-lg border bg-popover p-1 shadow-xl shadow-black/30" style={{ left: selection.x, top: selection.y }} onPointerDown={(e) => e.preventDefault()}>
-          <Button variant="ghost" size="sm" onClick={() => void save()}><Highlighter />Highlight</Button>
-          <Button variant="ghost" size="sm" onClick={() => void toNote()}><NotebookPen />New note</Button>
+          <Button variant="ghost" size="sm" onClick={() => void save()}><Highlighter />{tr("Highlight")}</Button>
+          <Button variant="ghost" size="sm" onClick={() => void toNote()}><NotebookPen />{tr("New note")}</Button>
         </div>
       )}
       <section>
-        <SectionTitle className="mb-1">Highlights</SectionTitle>
+        <SectionTitle className="mb-1">{tr("Highlights")}</SectionTitle>
         {rows?.length ? (
           <ul className="space-y-2.5">
             {rows.map((h) => (
               <li key={h.id} className="group flex gap-2 border-l-2 border-discover/60 pl-3 text-[13px] leading-relaxed text-muted-foreground">
                 <button className="line-clamp-4 flex-1 text-left hover:text-foreground" onClick={() => article.current && findRange(article.current, h.quote)?.startContainer.parentElement?.scrollIntoView({ behavior: "smooth", block: "center" })}>{h.quote}</button>
-                <button aria-label="Remove highlight" className="self-start p-1 opacity-60 hover:text-foreground hover:opacity-100" onClick={() => void del(h.id)}><Trash2 className="size-3.5" /></button>
+                <button aria-label={tr("Remove highlight")} className="self-start p-1 opacity-60 hover:text-foreground hover:opacity-100" onClick={() => void del(h.id)}><Trash2 className="size-3.5" /></button>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-[13px] text-muted-foreground">Select text in the lesson to keep it here.</p>
+          <p className="text-[13px] text-muted-foreground">{tr("Select text in the lesson to keep it here.")}</p>
         )}
       </section>
     </>
